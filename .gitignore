@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local Claude Code settings (machine-specific)
+.claude/
+
+# Logs
+*.log
+
+# Node (only relevant if tooling is ever added)
+node_modules/
