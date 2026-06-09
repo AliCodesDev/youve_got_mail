@@ -2,13 +2,17 @@
 
 A small single-page web app — a playful way to ask someone out.
 
-It opens on a neutral background with one question and two buttons, **Yes** and **No**:
+It opens on a neutral background with one question and a peony she drags into a
+**Yes** or **No** basket:
 
-- Drift toward **Yes** → pink peonies (pivoines roses) bloom in, warm and bright.
-- Drift toward **No** → the page darkens and the peonies wilt — and the No button dodges away, so it can never be clicked.
-- Choosing **Yes** → a peony bloom-burst and the real message.
+- Drag toward **Yes** → pink peonies (pivoines roses) bloom in, warm and bright.
+- Drag toward **No** → the page darkens and the peonies wilt — and the No basket
+  slides away as the peony nears, then refuses the drop outright (the flower
+  springs back) if she ever forces it.
+- Dropping in **Yes** → a peony bloom-burst and the real message.
 
-Works on both phone (touch) and desktop (mouse).
+One drag-and-drop mechanic (built on Pointer Events) drives both touch and mouse,
+so it behaves reliably on phone and desktop alike.
 
 ## Project structure
 

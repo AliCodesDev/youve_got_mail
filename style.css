@@ -2,6 +2,382 @@
    you've got mail — styles
    Palette: pink peonies (pivoines roses) on the Yes side,
    darkening + wilting on the No side.
+
+   Two live values drive the whole mood, set from script.js:
+     --bloom  0 → 1   how strongly the peony is leaning toward "Yes"
+     --wilt   0 → 1   how strongly it's leaning toward "No"
    ============================================================ */
 
-/* App styles go here (to be built) */
+:root {
+  --bloom: 0;
+  --wilt: 0;
+  --ink: rgb(74, 31, 51); /* recomputed each frame in JS */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #f2ece9; /* neutral resting background */
+  color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none; /* don't let the browser claim drags as scroll/zoom */
+}
+
+/* ---------- mood backgrounds ---------- */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0; /* opacity driven by JS */
+}
+
+.bg-bloom {
+  background: radial-gradient(
+    120% 90% at 50% -10%,
+    #fff6fb 0%,
+    #ffe3f0 35%,
+    #ffc2dd 70%,
+    #ff9ec4 100%
+  );
+}
+
+.bg-wilt {
+  background: radial-gradient(
+    120% 100% at 50% 120%,
+    #3a2630 0%,
+    #241820 45%,
+    #120c10 100%
+  );
+}
+
+/* edges darken as things wilt */
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 120% at 50% 50%,
+    transparent 45%,
+    rgba(0, 0, 0, calc(0.6 * var(--wilt))) 100%
+  );
+}
+
+/* ---------- peony garden ---------- */
+.garden {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.peony {
+  position: absolute;
+  width: calc(var(--s) * 1vmin);
+  height: calc(var(--s) * 1vmin);
+  transform: rotate(var(--rot));
+  opacity: calc(0.2 + 0.8 * var(--bloom) + 0.22 * var(--wilt));
+  will-change: opacity;
+}
+
+.peony svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 35%;
+  transform: scale(calc(0.72 + 0.3 * var(--bloom) - 0.06 * var(--wilt)))
+    rotate(calc(16deg * var(--wilt))) translateY(calc(12% * var(--wilt)));
+  filter: saturate(calc(0.5 + 0.85 * var(--bloom)))
+    brightness(calc(1.02 - 0.5 * var(--wilt))) sepia(calc(0.65 * var(--wilt)))
+    hue-rotate(calc(-15deg * var(--wilt)))
+    drop-shadow(0 4px 10px rgba(120, 30, 70, calc(0.18 * var(--bloom))));
+}
+
+/* ---------- the question ---------- */
+.card {
+  position: relative;
+  z-index: 3;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(0.7rem, 2vh, 1.3rem);
+  padding: clamp(2.4rem, 9vh, 6rem) 7vmin 0;
+  text-align: center;
+  pointer-events: none; /* never intercept a drag */
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.question {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.5px;
+  font-size: clamp(1.9rem, 6.5vw, 4rem);
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, calc(0.5 - 0.5 * var(--wilt)));
+}
+
+.question .name {
+  font-style: italic;
+}
+
+.hint {
+  margin: 0;
+  min-height: 1.3em;
+  font-size: clamp(0.85rem, 2.6vw, 1.05rem);
+  color: var(--ink);
+  opacity: 0.7;
+  transition: opacity 0.5s ease;
+}
+
+.hint.gone {
+  opacity: 0;
+}
+
+/* ---------- the peony she carries ---------- */
+.flower {
+  position: fixed;
+  z-index: 4;
+  width: clamp(66px, 17vmin, 116px);
+  height: clamp(66px, 17vmin, 116px);
+  cursor: grab;
+  touch-action: none;
+  animation: bob 2.6s ease-in-out infinite;
+  filter: drop-shadow(0 8px 16px rgba(200, 40, 100, 0.35));
+}
+
+.flower svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.flower.dragging {
+  cursor: grabbing;
+  animation: none;
+  transform: scale(1.12);
+}
+
+/* smooth spring-back when a drop is rejected or missed */
+.flower.returning {
+  transition: left 0.42s cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+/* ---------- the baskets ---------- */
+.basket {
+  position: fixed;
+  z-index: 3;
+  padding: 0.55em 1.05em;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: clamp(1rem, 3.2vw, 1.35rem);
+  text-align: center;
+  pointer-events: none; /* drops are detected by geometry, not events */
+  transform: scale(var(--scale, 1));
+  transition: left 0.12s ease-out, top 0.12s ease-out, transform 0.18s ease,
+    background 0.25s ease, border-color 0.25s ease, opacity 0.5s ease;
+}
+
+.basket-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1em;
+}
+
+.basket-icon {
+  font-size: 2em;
+  line-height: 1;
+}
+
+.basket-yes {
+  color: #b3215f;
+  background: rgba(255, 255, 255, 0.7);
+  border: 2px dashed rgba(232, 62, 125, 0.75);
+  box-shadow: 0 10px 26px rgba(232, 62, 125, 0.25);
+}
+
+.basket-no {
+  color: #5a4a52;
+  background: rgba(255, 255, 255, 0.55);
+  border: 2px dashed rgba(120, 100, 110, 0.5);
+}
+
+.basket-yes.accept {
+  background: rgba(255, 205, 226, 0.95);
+  transform: scale(1.14);
+}
+
+/* the No basket recoils and refuses the peony */
+@keyframes nono {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  20% {
+    transform: translateX(-9px) rotate(-5deg);
+  }
+  40% {
+    transform: translateX(8px) rotate(5deg);
+  }
+  60% {
+    transform: translateX(-6px) rotate(-3deg);
+  }
+  80% {
+    transform: translateX(5px) rotate(2deg);
+  }
+}
+
+.basket-no.reject .basket-inner {
+  animation: nono 0.5s ease;
+}
+
+/* ---------- celebration ---------- */
+.petal-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.petal {
+  position: absolute;
+  top: -12vh;
+  border-radius: 80% 0 80% 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+@keyframes petalfall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--dx, 0), 112vh, 0) rotate(var(--spin, 540deg));
+    opacity: 0.95;
+  }
+}
+
+/* on Yes: fade the question, hide the flower + baskets */
+body.celebrate .card {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+body.celebrate .flower,
+body.celebrate .basket {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- the payoff ---------- */
+.finale {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8vmin;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+.finale.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.finale-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 28px;
+  padding: 8vmin 9vmin;
+  box-shadow: 0 30px 80px rgba(200, 40, 100, 0.35);
+  transform: translateY(12px) scale(0.96);
+  transition: transform 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.finale.show .finale-card {
+  transform: translateY(0) scale(1);
+}
+
+.finale .kiss {
+  display: block;
+  font-size: clamp(1.8rem, 7vw, 3.2rem);
+  margin-bottom: 0.2em;
+}
+
+.finale h2 {
+  margin: 0 0 0.2em;
+  font-size: clamp(2.2rem, 8vw, 4.5rem);
+  color: #e83e7d;
+}
+
+.finale-msg {
+  margin: 0.1em 0;
+  font-size: clamp(1.4rem, 5vw, 2.4rem);
+  font-weight: 700;
+  color: #4a1f33;
+}
+
+.finale-sign {
+  margin: 0.7em 0 0;
+  font-size: clamp(1rem, 3.5vw, 1.4rem);
+  font-style: italic;
+  color: #8a5a6c;
+}
+
+/* ---------- be gentle for reduced-motion users ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .flower,
+  .basket,
+  .card,
+  .finale,
+  .finale-card {
+    transition-duration: 0.01ms;
+    animation: none;
+  }
+  .petal {
+    display: none;
+  }
+}

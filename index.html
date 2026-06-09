@@ -2,12 +2,66 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>You've Got Mail</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%92%8C</text></svg>"
+    />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <!-- App markup goes here (to be built) -->
+    <!-- mood backgrounds: neutral base, warm bloom, dark wilt -->
+    <div class="bg bg-bloom" aria-hidden="true"></div>
+    <div class="bg bg-wilt" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- pink peonies (pivoines roses) scattered behind the question -->
+    <div class="garden" id="garden" aria-hidden="true"></div>
+
+    <!-- the question -->
+    <main class="card">
+      <h1 class="question">
+        <span class="name">Violaine</span>,<br />will you go out with me?
+      </h1>
+      <p class="hint" id="hint">&nbsp;</p>
+    </main>
+
+    <!-- the two baskets she can drop the peony into -->
+    <div class="basket basket-no" id="basketNo" aria-hidden="true">
+      <div class="basket-inner">
+        <span class="basket-icon">🧺</span>
+        <span class="basket-label">No</span>
+      </div>
+    </div>
+    <div class="basket basket-yes" id="basketYes" aria-hidden="true">
+      <div class="basket-inner">
+        <span class="basket-icon">🧺</span>
+        <span class="basket-label">Yes</span>
+      </div>
+    </div>
+
+    <!-- the peony she carries -->
+    <div
+      class="flower"
+      id="flower"
+      role="button"
+      aria-label="Drag the peony to your answer"
+      tabindex="0"
+    ></div>
+
+    <!-- celebration petals (filled in on Yes) -->
+    <div class="petal-rain" id="petals" aria-hidden="true"></div>
+
+    <!-- the payoff -->
+    <section class="finale" id="finale" aria-hidden="true">
+      <div class="finale-card" role="dialog" aria-live="polite">
+        <span class="kiss">💌</span>
+        <h2>Knew it 😏</h2>
+        <p class="finale-msg">Dinner Friday?</p>
+        <p class="finale-sign">— Ali</p>
+      </div>
+    </section>
 
     <script src="script.js"></script>
   </body>

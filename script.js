@@ -1,7 +1,416 @@
 /* ============================================================
    you've got mail — interaction logic
-   Proximity-driven blooming/wilting, dodging "No" button,
-   touch + mouse support.
+
+   She drags a peony into one of two baskets. The closer it is
+   to "Yes", the more everything blooms; the closer to "No",
+   the darker and more wilted it gets. The "No" basket slides
+   away as the peony approaches — and refuses the drop outright
+   if she ever forces it. Only "Yes" accepts the flower.
+
+   Pointer Events drive everything, so mouse and touch share
+   one reliable code path (no flaky hover/tap timing).
    ============================================================ */
 
-// App logic goes here (to be built)
+(() => {
+  "use strict";
+
+  const root = document.documentElement;
+  const garden = document.getElementById("garden");
+  const bgBloom = document.querySelector(".bg-bloom");
+  const bgWilt = document.querySelector(".bg-wilt");
+  const flower = document.getElementById("flower");
+  const basketYes = document.getElementById("basketYes");
+  const basketNo = document.getElementById("basketNo");
+  const noLabel = basketNo.querySelector(".basket-label");
+  const hint = document.getElementById("hint");
+  const finale = document.getElementById("finale");
+  const petalLayer = document.getElementById("petals");
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const dist = (x1, y1, x2, y2) => Math.hypot(x1 - x2, y1 - y2);
+  const mix = (c1, c2, t) => c1.map((v, i) => Math.round(lerp(v, c2[i], t)));
+  const rgb = (c) => `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+  const center = (el) => {
+    const r = el.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+  // is point (x,y) inside element el, expanded by pad?
+  const pointIn = (x, y, el, pad) => {
+    const r = el.getBoundingClientRect();
+    return (
+      x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad
+    );
+  };
+
+  /* ---------- build a single pink peony (reused everywhere) ---------- */
+  const NS = "http://www.w3.org/2000/svg";
+
+  const petalPath = (len, wid) =>
+    `M0 0 C ${-wid} ${-len * 0.28}, ${-wid} ${-len * 0.82}, 0 ${-len} ` +
+    `C ${wid} ${-len * 0.82}, ${wid} ${-len * 0.28}, 0 0 Z`;
+
+  function buildPeony() {
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "-50 -50 100 100");
+
+    const layers = [
+      { n: 9, len: 44, wid: 15, fill: "#d94e8a", rot: 0 },
+      { n: 9, len: 36, wid: 14, fill: "#ff6fa6", rot: 20 },
+      { n: 7, len: 27, wid: 13, fill: "#ff9cc4", rot: 8 },
+      { n: 6, len: 18, wid: 11, fill: "#ffc4dd", rot: 26 },
+    ];
+
+    for (const L of layers) {
+      const g = document.createElementNS(NS, "g");
+      for (let i = 0; i < L.n; i++) {
+        const p = document.createElementNS(NS, "path");
+        p.setAttribute("d", petalPath(L.len, L.wid));
+        p.setAttribute("fill", L.fill);
+        p.setAttribute("transform", `rotate(${(360 / L.n) * i + L.rot})`);
+        g.appendChild(p);
+      }
+      svg.appendChild(g);
+    }
+
+    const heart = document.createElementNS(NS, "circle");
+    heart.setAttribute("r", "7");
+    heart.setAttribute("fill", "#ffe39a");
+    svg.appendChild(heart);
+
+    return svg;
+  }
+
+  /* ---------- scatter the background peony garden ---------- */
+  const PEONIES = [
+    { x: 2, y: 6, s: 26, r: -12 },
+    { x: 80, y: 2, s: 30, r: 14 },
+    { x: 68, y: 70, s: 34, r: -8 },
+    { x: 5, y: 64, s: 30, r: 10 },
+    { x: 40, y: -6, s: 22, r: 6 },
+    { x: 88, y: 38, s: 24, r: -16 },
+    { x: -4, y: 32, s: 24, r: 18 },
+    { x: 52, y: 80, s: 22, r: -6 },
+  ];
+
+  for (const p of PEONIES) {
+    const d = document.createElement("div");
+    d.className = "peony";
+    d.style.left = p.x + "%";
+    d.style.top = p.y + "%";
+    d.style.setProperty("--s", p.s);
+    d.style.setProperty("--rot", p.r + "deg");
+    d.appendChild(buildPeony());
+    garden.appendChild(d);
+  }
+
+  // the peony she carries
+  flower.appendChild(buildPeony());
+
+  /* ---------- mood: ease the live values toward a target ---------- */
+  const target = { bloom: 0, wilt: 0 };
+  const cur = { bloom: 0, wilt: 0 };
+  let locked = false; // true once she says Yes
+
+  const INK_BASE = [74, 31, 51];
+  const INK_ROSE = [150, 28, 82];
+  const INK_PALE = [233, 210, 217];
+
+  // mood comes from how close the peony is to each basket
+  function updateMood(x, y) {
+    if (locked) return;
+    const [yx, yy] = center(basketYes);
+    const [nx, ny] = center(basketNo);
+    const dY = dist(x, y, yx, yy);
+    const dN = dist(x, y, nx, ny);
+    const R = Math.min(innerWidth, innerHeight) * 0.6;
+
+    const engage = clamp(1 - Math.min(dY, dN) / R, 0, 1);
+    const side = clamp(((dN - dY) / (dN + dY)) * 1.7, -1, 1);
+
+    target.bloom = engage * clamp(side, 0, 1);
+    target.wilt = engage * clamp(-side, 0, 1);
+  }
+
+  function relax() {
+    if (locked) return;
+    target.bloom = 0;
+    target.wilt = 0;
+  }
+
+  function tick() {
+    cur.bloom = lerp(cur.bloom, target.bloom, 0.12);
+    cur.wilt = lerp(cur.wilt, target.wilt, 0.12);
+
+    root.style.setProperty("--bloom", cur.bloom.toFixed(3));
+    root.style.setProperty("--wilt", cur.wilt.toFixed(3));
+    bgBloom.style.opacity = cur.bloom.toFixed(3);
+    bgWilt.style.opacity = cur.wilt.toFixed(3);
+
+    let ink = mix(INK_BASE, INK_ROSE, cur.bloom * 0.6);
+    ink = mix(ink, INK_PALE, cur.wilt * 0.85);
+    root.style.setProperty("--ink", rgb(ink));
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  /* ---------- the hint ---------- */
+  let hintGone = false;
+  function fadeHint() {
+    if (hintGone) return;
+    hintGone = true;
+    hint.classList.add("gone");
+  }
+  hint.textContent = "drag the peony to your answer 🌸";
+
+  /* ---------- place the flower at rest ---------- */
+  const home = { x: 0, y: 0 };
+  function setFlower(x, y) {
+    flower.style.left = x + "px";
+    flower.style.top = y + "px";
+  }
+  function placeFlowerHome() {
+    const w = flower.offsetWidth;
+    const h = flower.offsetHeight;
+    home.x = innerWidth / 2 - w / 2;
+    home.y = innerHeight * 0.28 - h / 2; // up top, so the drag goes down past No
+    setFlower(home.x, home.y);
+  }
+
+  // Stack the baskets vertically so the only way down to "Yes" runs straight
+  // through "No" — she can't reach Yes on the first try without meeting No.
+  function placeBaskets() {
+    const yw = basketYes.offsetWidth;
+    const yh = basketYes.offsetHeight;
+    const nw = basketNo.offsetWidth;
+    const nh = basketNo.offsetHeight;
+    // Yes waits at the bottom-center...
+    basketYes.style.left = innerWidth / 2 - yw / 2 + "px";
+    basketYes.style.top = innerHeight * 0.82 - yh / 2 + "px";
+    // ...No sits dead-center, square on the path down to Yes
+    basketNo.style.left = innerWidth / 2 - nw / 2 + "px";
+    basketNo.style.top = innerHeight * 0.52 - nh / 2 + "px";
+  }
+
+  placeBaskets();
+  placeFlowerHome();
+
+  function returnHome() {
+    flower.classList.add("returning");
+    setFlower(home.x, home.y);
+    window.setTimeout(() => flower.classList.remove("returning"), 450);
+    relax();
+  }
+
+  /* ---------- the "No" basket evades, then refuses ---------- */
+  let noLoose = false;
+  let lastDodge = 0;
+  let noScale = 1;
+  let taunt = 0;
+  const TAUNTS = [
+    "No",
+    "Nope 🙈",
+    "Try Yes 💕",
+    "No?",
+    "Catch me",
+    "Not that one 😄",
+    "Hee hee",
+  ];
+
+  function goLooseNo() {
+    if (noLoose) return;
+    const r = basketNo.getBoundingClientRect();
+    basketNo.style.left = r.left + "px";
+    basketNo.style.top = r.top + "px";
+    noLoose = true;
+  }
+
+  function tauntNo() {
+    taunt = (taunt + 1) % TAUNTS.length;
+    noLabel.textContent = TAUNTS[taunt];
+    noScale = Math.max(0.72, noScale - 0.04);
+    basketNo.style.setProperty("--scale", noScale.toFixed(2));
+  }
+
+  // slide the No basket to the lower-screen spot farthest from the peony
+  function dodgeNo(fx, fy) {
+    goLooseNo();
+    const w = basketNo.offsetWidth;
+    const h = basketNo.offsetHeight;
+    const m = 12;
+    const yMin = innerHeight * 0.5;
+    const yMax = innerHeight - h - m;
+    const yRect = basketYes.getBoundingClientRect();
+
+    let best = null;
+    let bestD = -1;
+    for (let i = 0; i < 24; i++) {
+      const x = m + Math.random() * (innerWidth - w - 2 * m);
+      const y = yMin + Math.random() * Math.max(1, yMax - yMin);
+      // don't land on top of the Yes basket
+      const pad = 28;
+      const onYes = !(
+        x + w < yRect.left - pad ||
+        x > yRect.right + pad ||
+        y + h < yRect.top - pad ||
+        y > yRect.bottom + pad
+      );
+      if (onYes) continue;
+      const d = dist(x + w / 2, y + h / 2, fx, fy);
+      if (d > bestD) {
+        bestD = d;
+        best = { x, y };
+      }
+    }
+    if (best) {
+      basketNo.style.left = best.x + "px";
+      basketNo.style.top = best.y + "px";
+    }
+  }
+
+  function maybeDodgeNo(fx, fy) {
+    const [nx, ny] = center(basketNo);
+    const reach = basketNo.offsetWidth * 0.9 + 90;
+    if (dist(fx, fy, nx, ny) > reach) return;
+    const now = performance.now();
+    if (now - lastDodge < 120) return;
+    lastDodge = now;
+    dodgeNo(fx, fy);
+    tauntNo();
+    fadeHint();
+  }
+
+  // even if she manages to drop it on "No", the basket refuses
+  function rejectNo() {
+    basketNo.classList.remove("reject");
+    void basketNo.offsetWidth; // restart the shake animation
+    basketNo.classList.add("reject");
+    tauntNo();
+    returnHome();
+  }
+
+  /* ---------- she said yes ---------- */
+  function sayYes() {
+    if (locked) return;
+    // drop the peony into the Yes basket
+    const r = basketYes.getBoundingClientRect();
+    flower.classList.add("returning");
+    setFlower(
+      r.left + r.width / 2 - flower.offsetWidth / 2,
+      r.top + r.height / 2 - flower.offsetHeight / 2
+    );
+    basketYes.classList.add("accept");
+    celebrate();
+  }
+
+  function celebrate() {
+    locked = true;
+    target.bloom = 1;
+    target.wilt = 0;
+    fadeHint();
+    document.body.classList.add("celebrate");
+    finale.classList.add("show");
+    finale.setAttribute("aria-hidden", "false");
+    rainPetals();
+  }
+
+  function rainPetals() {
+    const shades = [
+      "linear-gradient(135deg, #ffd0e4, #ff7eb3)",
+      "linear-gradient(135deg, #ffe0ec, #ff9cc4)",
+      "linear-gradient(135deg, #ffb3d1, #e83e7d)",
+    ];
+    for (let i = 0; i < 46; i++) {
+      const el = document.createElement("div");
+      el.className = "petal";
+      const size = 10 + Math.random() * 16;
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.width = size + "px";
+      el.style.height = size + "px";
+      el.style.background = shades[i % shades.length];
+      el.style.setProperty("--dx", Math.random() * 40 - 20 + "vw");
+      el.style.setProperty("--spin", 360 + Math.random() * 540 + "deg");
+      const dur = 4 + Math.random() * 5;
+      const delay = Math.random() * 4;
+      el.style.animation = `petalfall ${dur}s linear ${delay}s infinite`;
+      petalLayer.appendChild(el);
+    }
+  }
+
+  /* ---------- dragging the peony ---------- */
+  let dragging = false;
+  let pid = null;
+  const grab = { x: 0, y: 0 };
+
+  flower.addEventListener("pointerdown", (e) => {
+    if (locked) return;
+    e.preventDefault();
+    dragging = true;
+    pid = e.pointerId;
+    try {
+      flower.setPointerCapture(pid);
+    } catch (_) {}
+    flower.classList.remove("returning");
+    flower.classList.add("dragging");
+    const r = flower.getBoundingClientRect();
+    grab.x = e.clientX - r.left;
+    grab.y = e.clientY - r.top;
+    fadeHint();
+  });
+
+  flower.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const x = e.clientX - grab.x;
+    const y = e.clientY - grab.y;
+    setFlower(x, y);
+    const cx = x + flower.offsetWidth / 2;
+    const cy = y + flower.offsetHeight / 2;
+    updateMood(cx, cy);
+    maybeDodgeNo(cx, cy);
+  });
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    flower.classList.remove("dragging");
+    try {
+      flower.releasePointerCapture(pid);
+    } catch (_) {}
+
+    const cx = (parseFloat(flower.style.left) || 0) + flower.offsetWidth / 2;
+    const cy = (parseFloat(flower.style.top) || 0) + flower.offsetHeight / 2;
+
+    if (pointIn(cx, cy, basketYes, 40)) {
+      sayYes();
+    } else if (pointIn(cx, cy, basketNo, 24)) {
+      rejectNo();
+    } else {
+      returnHome();
+    }
+  }
+
+  flower.addEventListener("pointerup", endDrag);
+  flower.addEventListener("pointercancel", () => {
+    if (!dragging) return;
+    dragging = false;
+    flower.classList.remove("dragging");
+    returnHome();
+  });
+
+  // keyboard fallback: there's no way to drag, so Enter/Space says yes
+  flower.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      sayYes();
+    }
+  });
+
+  /* ---------- keep things sane on resize/rotate ---------- */
+  window.addEventListener("resize", () => {
+    if (locked || dragging) return;
+    noLoose = false; // No basket returns to its center gatekeeper spot
+    placeBaskets();
+    placeFlowerHome();
+  });
+})();
