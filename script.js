@@ -22,9 +22,18 @@
   const basketYes = document.getElementById("basketYes");
   const basketNo = document.getElementById("basketNo");
   const noLabel = basketNo.querySelector(".basket-label");
+  const yesLabel = basketYes.querySelector(".basket-label");
   const hint = document.getElementById("hint");
   const finale = document.getElementById("finale");
   const petalLayer = document.getElementById("petals");
+  const questionEl = document.getElementById("question");
+  const fxEmoji = document.getElementById("fxEmoji");
+  const fxHeading = document.getElementById("fxHeading");
+  const fxMessage = document.getElementById("fxMessage");
+  const fxSign = document.getElementById("fxSign");
+
+  // everything personalizable comes from config.js (with safe fallbacks)
+  const CFG = window.CONFIG || {};
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -54,28 +63,38 @@
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("viewBox", "-50 -50 100 100");
 
+    // petal colors come from config (outer ring → inner ring)
+    const palette = (CFG.flower && CFG.flower.petals) || [
+      "#d94e8a",
+      "#ff6fa6",
+      "#ff9cc4",
+      "#ffc4dd",
+    ];
+    const heartColor = (CFG.flower && CFG.flower.center) || "#ffe39a";
+
     const layers = [
-      { n: 9, len: 44, wid: 15, fill: "#d94e8a", rot: 0 },
-      { n: 9, len: 36, wid: 14, fill: "#ff6fa6", rot: 20 },
-      { n: 7, len: 27, wid: 13, fill: "#ff9cc4", rot: 8 },
-      { n: 6, len: 18, wid: 11, fill: "#ffc4dd", rot: 26 },
+      { n: 9, len: 44, wid: 15, rot: 0 },
+      { n: 9, len: 36, wid: 14, rot: 20 },
+      { n: 7, len: 27, wid: 13, rot: 8 },
+      { n: 6, len: 18, wid: 11, rot: 26 },
     ];
 
-    for (const L of layers) {
+    layers.forEach((L, idx) => {
+      const fill = palette[idx] || palette[palette.length - 1];
       const g = document.createElementNS(NS, "g");
       for (let i = 0; i < L.n; i++) {
         const p = document.createElementNS(NS, "path");
         p.setAttribute("d", petalPath(L.len, L.wid));
-        p.setAttribute("fill", L.fill);
+        p.setAttribute("fill", fill);
         p.setAttribute("transform", `rotate(${(360 / L.n) * i + L.rot})`);
         g.appendChild(p);
       }
       svg.appendChild(g);
-    }
+    });
 
     const heart = document.createElementNS(NS, "circle");
     heart.setAttribute("r", "7");
-    heart.setAttribute("fill", "#ffe39a");
+    heart.setAttribute("fill", heartColor);
     svg.appendChild(heart);
 
     return svg;
@@ -155,6 +174,34 @@
   }
   requestAnimationFrame(tick);
 
+  /* ---------- apply the personalized text from config ---------- */
+  function applyConfig() {
+    if (CFG.pageTitle) document.title = CFG.pageTitle;
+
+    // "<name>,<br><question>"
+    if (questionEl) {
+      questionEl.textContent = "";
+      const span = document.createElement("span");
+      span.className = "name";
+      span.textContent = CFG.name || "";
+      questionEl.appendChild(span);
+      questionEl.appendChild(document.createTextNode(","));
+      questionEl.appendChild(document.createElement("br"));
+      questionEl.appendChild(document.createTextNode(CFG.question || ""));
+    }
+
+    const yes = CFG.yes || {};
+    if (fxEmoji && yes.emoji) fxEmoji.textContent = yes.emoji;
+    if (fxHeading && yes.heading != null) fxHeading.textContent = yes.heading;
+    if (fxMessage && yes.message != null) fxMessage.textContent = yes.message;
+    if (fxSign && yes.signature != null) fxSign.textContent = yes.signature;
+
+    if (yesLabel && CFG.yesLabel) yesLabel.textContent = CFG.yesLabel;
+    if (noLabel && CFG.noLabel) noLabel.textContent = CFG.noLabel;
+    if (CFG.hint) hint.textContent = CFG.hint;
+  }
+  applyConfig();
+
   /* ---------- the hint ---------- */
   let hintGone = false;
   function fadeHint() {
@@ -162,7 +209,6 @@
     hintGone = true;
     hint.classList.add("gone");
   }
-  hint.textContent = "drag the peony to your answer 🌸";
 
   /* ---------- place the flower at rest ---------- */
   const home = { x: 0, y: 0 };
@@ -208,15 +254,10 @@
   let lastDodge = 0;
   let noScale = 1;
   let taunt = 0;
-  const TAUNTS = [
-    "No",
-    "Nope 🙈",
-    "Try Yes 💕",
-    "No?",
-    "Catch me",
-    "Not that one 😄",
-    "Hee hee",
-  ];
+  const TAUNTS =
+    CFG.taunts && CFG.taunts.length
+      ? CFG.taunts
+      : ["No", "Nope 🙈", "Try Yes 💕", "No?", "Catch me", "Not that one 😄", "Hee hee"];
 
   function goLooseNo() {
     if (noLoose) return;
