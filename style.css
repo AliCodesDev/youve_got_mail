@@ -331,10 +331,158 @@ body.celebrate .basket {
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 28px;
-  padding: 8vmin 9vmin;
+  padding: clamp(1.8rem, 6vmin, 4rem) clamp(1.6rem, 7vmin, 4.5rem);
+  width: min(560px, 94vw);
+  max-height: 88svh;
+  overflow-y: auto;
   box-shadow: 0 30px 80px rgba(200, 40, 100, 0.35);
   transform: translateY(12px) scale(0.96);
   transition: transform 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+/* the planner steps inside the card: one visible at a time */
+.step {
+  display: none;
+}
+
+.step.active {
+  display: block;
+  animation: stepin 0.45s ease;
+}
+
+@keyframes stepin {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* planner steps read smaller than the big "Knew it" payoff */
+.step--plan h2 {
+  font-size: clamp(1.5rem, 5.5vw, 2.4rem);
+}
+
+.step-hint {
+  margin: 0.2em 0 1.2em;
+  font-size: clamp(0.85rem, 2.8vw, 1rem);
+  color: #8a5a6c;
+}
+
+/* the pink pill button ("let's plan it →", "set the date! ♥") */
+.btn {
+  margin-top: 1.4em;
+  width: 100%;
+  padding: 0.85em 1.6em;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff7eb3, #e83e7d);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  font-size: clamp(1rem, 3.2vw, 1.15rem);
+  cursor: pointer;
+  touch-action: auto;
+  box-shadow: 0 10px 26px rgba(232, 62, 125, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.25s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(232, 62, 125, 0.45);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* food vibe grid */
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.5rem, 2vmin, 0.9rem);
+}
+
+.food {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45em;
+  padding: 1em 0.4em 0.85em;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: rgba(255, 230, 240, 0.55);
+  font: inherit;
+  font-weight: 600;
+  font-size: clamp(0.85rem, 2.8vw, 1rem);
+  color: #4a1f33;
+  cursor: pointer;
+  touch-action: auto;
+  transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.food-emoji {
+  font-size: 2em;
+  line-height: 1;
+}
+
+.food:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 214, 232, 0.85);
+  box-shadow: 0 10px 22px rgba(232, 62, 125, 0.2);
+}
+
+.food.selected {
+  background: rgba(255, 200, 224, 0.95);
+  border-color: #e83e7d;
+  transform: scale(1.05);
+  box-shadow: 0 10px 26px rgba(232, 62, 125, 0.3);
+}
+
+/* day & time fields */
+.field {
+  margin: 1.1em 0 0;
+  text-align: left;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.4em;
+  font-weight: 700;
+  font-size: clamp(0.9rem, 3vw, 1.05rem);
+  color: #4a1f33;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 0.75em 0.9em;
+  border: 2px solid rgba(232, 62, 125, 0.35);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  font: inherit;
+  font-size: clamp(0.95rem, 3vw, 1.05rem);
+  color: #4a1f33;
+  touch-action: auto;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: #e83e7d;
+  box-shadow: 0 0 0 4px rgba(232, 62, 125, 0.15);
 }
 
 .finale.show .finale-card {
@@ -373,7 +521,10 @@ body.celebrate .basket {
   .basket,
   .card,
   .finale,
-  .finale-card {
+  .finale-card,
+  .step.active,
+  .btn,
+  .food {
     transition-duration: 0.01ms;
     animation: none;
   }

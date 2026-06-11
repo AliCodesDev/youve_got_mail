@@ -2,13 +2,16 @@
 
 A small, single-page web app — a playful, reusable way to ask someone out.
 
-A pink peony sits at the top; she drags it down into a **Yes** or **No** basket.
+A flower (tulip or peony — your pick) sits at the top; she drags it down into a
+**Yes** or **No** basket.
 
-- Drag toward **Yes** → the peonies (pivoines roses) bloom, warm and bright.
+- Drag toward **Yes** → the flowers bloom, warm and bright.
 - Drag toward **No** → the page darkens and wilts. The No basket sits dead-center
   on the path, so she meets it first — it dodges away and refuses the drop (the
   flower springs back) if she ever forces it.
-- Dropping in **Yes** → a petal-burst and your message.
+- Dropping in **Yes** → a petal-burst, your message… and a little **date planner**:
+  she picks the food vibe (pizza? sushi? coffee?), then a day and time, and her
+  picks are quietly emailed to you while the "It's a date!" card seals the deal.
 
 One drag-and-drop mechanic (built on Pointer Events) drives both touch and mouse,
 so it behaves reliably on phone and desktop alike.
@@ -20,22 +23,39 @@ That's the whole customization — you never have to touch `script.js` or `style
 
 ```js
 window.CONFIG = {
-  name: "Violaine",
+  name: "Alice",
   question: "will you go out with me?",
-  yes: { emoji: "💌", heading: "Knew it 😏", message: "Dinner Friday?", signature: "— Ali" },
+  yes: { emoji: "💌", heading: "Knew it 😏", message: "now, about that date…", signature: "— Ali", button: "let's plan it →" },
+  planner: {
+    email: "you@example.com",            // her picks land in your inbox
+    foods: [{ emoji: "🍕", label: "Pizza" }, { emoji: "☕", label: "Coffee" }, ...],
+    times: ["12:00 pm", "6:30 pm", "8:00 pm", ...],
+    done: { heading: "It's a date!", message: "{food} on {day} at {time}", ... },
+  },
   taunts: ["No", "Nope 🙈", "Try Yes 💕", ...],
-  hint: "drag the peony to your answer 🌸",
+  hint: "drag the tulip to your answer 🌷",
   yesLabel: "Yes",
   noLabel: "No",
   pageTitle: "You've Got Mail",
-  flower: { petals: ["#d94e8a", "#ff6fa6", "#ff9cc4", "#ffc4dd"], center: "#ffe39a" },
+  flower: { type: "tulip", petals: ["#c92a6d", "#ef5e9c", "#ff9cc4"], stem: "#4f9a63" },
 };
 ```
 
 - **Name / question / message** — the text she sees.
+- **planner** — the date-planner steps: food options (add/remove freely), the
+  calendar window (`dayMin`/`dayMax`), your free hours per day (`availability`,
+  with `times` as the fallback list), and the final "It's a date!" card
+  (`{food}` / `{day}` / `{time}` get filled in with her picks).
+- **planner.email** — where her picks are sent, via the free
+  [formsubmit.co](https://formsubmit.co) relay. **One-time setup:** the very
+  first submission emails that address an activation link — run through the
+  flow yourself once, click the link, and every submission after lands in your
+  inbox. (Needs the page to be served over the internet; on-screen confirmation
+  works regardless.)
 - **taunts** — what the No basket says as it runs away (it cycles through them).
-- **flower.petals** — recolor the bloom for anyone (red roses, white lily, etc. —
-  examples are in `config.js`).
+- **flower.type** — `"tulip"` or `"peony"` picks the artwork; **flower.petals**
+  recolors it for anyone (red roses, white lily, etc. — examples are in
+  `config.js`).
 
 Want to go further (background mood colors, button styles, animation speed)? Those
 live in `style.css`, which is commented by section.

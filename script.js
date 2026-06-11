@@ -100,7 +100,74 @@
     return svg;
   }
 
-  /* ---------- scatter the background peony garden ---------- */
+  /* ---------- ...or a tulip (her favorite) ---------- */
+  // one egg-shaped petal, anchored at its base so it can be fanned out
+  const tulipPetal = (len, wid) =>
+    `M0 4 C ${-wid} 0, ${-wid} ${-len * 0.65}, ${-wid * 0.35} ${-len} ` +
+    `C ${-wid * 0.1} ${-len * 1.06}, ${wid * 0.1} ${-len * 1.06}, ${wid * 0.35} ${-len} ` +
+    `C ${wid} ${-len * 0.65}, ${wid} 0, 0 4 Z`;
+
+  function buildTulip() {
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "-50 -55 100 110");
+
+    const palette = (CFG.flower && CFG.flower.petals) || [
+      "#c92a6d",
+      "#ef5e9c",
+      "#ff9cc4",
+    ];
+    const deep = palette[0];
+    const mid = palette[1] || deep;
+    const light = palette[2] || mid;
+    const stemColor = (CFG.flower && CFG.flower.stem) || "#4f9a63";
+
+    // stem with two leaves
+    const stem = document.createElementNS(NS, "path");
+    stem.setAttribute("d", "M0 -4 C 2 14, -2 30, 0 48");
+    stem.setAttribute("fill", "none");
+    stem.setAttribute("stroke", stemColor);
+    stem.setAttribute("stroke-width", "5.5");
+    stem.setAttribute("stroke-linecap", "round");
+    svg.appendChild(stem);
+
+    for (const d of [
+      "M0 30 C -10 28, -19 18, -22 4 C -10 8, -2 18, 0 30 Z",
+      "M1 40 C 10 36, 18 28, 20 14 C 9 18, 3 28, 1 40 Z",
+    ]) {
+      const leaf = document.createElementNS(NS, "path");
+      leaf.setAttribute("d", d);
+      leaf.setAttribute("fill", stemColor);
+      svg.appendChild(leaf);
+    }
+
+    // the head: back pair, a tall middle, a front pair, one light front cup
+    const head = document.createElementNS(NS, "g");
+    head.setAttribute("transform", "translate(0 -4)");
+    const petals = [
+      { rot: -22, len: 42, wid: 13, fill: deep },
+      { rot: 22, len: 42, wid: 13, fill: deep },
+      { rot: 0, len: 48, wid: 13, fill: mid },
+      { rot: -11, len: 40, wid: 14, fill: mid },
+      { rot: 11, len: 40, wid: 14, fill: mid },
+      { rot: 0, len: 38, wid: 15, fill: light },
+    ];
+    for (const p of petals) {
+      const el = document.createElementNS(NS, "path");
+      el.setAttribute("d", tulipPetal(p.len, p.wid));
+      el.setAttribute("fill", p.fill);
+      el.setAttribute("transform", `rotate(${p.rot})`);
+      head.appendChild(el);
+    }
+    svg.appendChild(head);
+
+    return svg;
+  }
+
+  // config picks the artwork; peony stays the default for old configs
+  const buildFlower =
+    CFG.flower && CFG.flower.type === "tulip" ? buildTulip : buildPeony;
+
+  /* ---------- scatter the background flower garden ---------- */
   const PEONIES = [
     { x: 2, y: 6, s: 26, r: -12 },
     { x: 80, y: 2, s: 30, r: 14 },
@@ -119,12 +186,12 @@
     d.style.top = p.y + "%";
     d.style.setProperty("--s", p.s);
     d.style.setProperty("--rot", p.r + "deg");
-    d.appendChild(buildPeony());
+    d.appendChild(buildFlower());
     garden.appendChild(d);
   }
 
-  // the peony she carries
-  flower.appendChild(buildPeony());
+  // the flower she carries
+  flower.appendChild(buildFlower());
 
   /* ---------- mood: ease the live values toward a target ---------- */
   const target = { bloom: 0, wilt: 0 };
@@ -201,6 +268,161 @@
     if (CFG.hint) hint.textContent = CFG.hint;
   }
   applyConfig();
+
+  /* ---------- the date planner (the steps after she says yes) ----------
+     yes card → food grid → day & time → "it's a date", and her picks
+     are quietly emailed home via formsubmit.co (fails silently offline —
+     the confirmation card shows everything on screen regardless). */
+  const PLAN = CFG.planner || {};
+  const steps = {
+    yes: document.getElementById("stepYes"),
+    food: document.getElementById("stepFood"),
+    when: document.getElementById("stepWhen"),
+    done: document.getElementById("stepDone"),
+  };
+  const planBtn = document.getElementById("planBtn");
+  const foodGrid = document.getElementById("foodGrid");
+  const dayInput = document.getElementById("dayInput");
+  const timeInput = document.getElementById("timeInput");
+  const setDateBtn = document.getElementById("setDateBtn");
+  const setText = (id, v) => {
+    const el = document.getElementById(id);
+    if (el && v != null) el.textContent = v;
+  };
+
+  let pickedFood = "";
+
+  function showStep(name) {
+    for (const k in steps) steps[k].classList.toggle("active", k === name);
+  }
+
+  // wording from config
+  if (CFG.yes && CFG.yes.button) setText("planBtn", CFG.yes.button);
+  setText("foodHeading", PLAN.foodHeading);
+  setText("foodHint", PLAN.foodHint);
+  setText("whenHeading", PLAN.whenHeading);
+  setText("dayLabel", PLAN.dayLabel);
+  setText("timeLabel", PLAN.timeLabel);
+  setText("setDateBtn", PLAN.submitLabel);
+  const DONE = PLAN.done || {};
+  setText("doneEmoji", DONE.emoji);
+  setText("doneHeading", DONE.heading);
+  setText("doneSign", DONE.signature);
+
+  // build the food grid from config
+  const FOODS =
+    PLAN.foods && PLAN.foods.length
+      ? PLAN.foods
+      : [
+          { emoji: "🍕", label: "Pizza" },
+          { emoji: "🍣", label: "Sushi" },
+          { emoji: "🍔", label: "Burgers" },
+        ];
+  for (const f of FOODS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "food";
+    const em = document.createElement("span");
+    em.className = "food-emoji";
+    em.textContent = f.emoji || "🍽️";
+    const lb = document.createElement("span");
+    lb.className = "food-label";
+    lb.textContent = f.label || "";
+    b.append(em, lb);
+    b.addEventListener("click", () => {
+      pickedFood = f.label || "";
+      foodGrid
+        .querySelectorAll(".food")
+        .forEach((el) => el.classList.remove("selected"));
+      b.classList.add("selected");
+      window.setTimeout(() => showStep("when"), 380); // let the highlight land
+    });
+    foodGrid.appendChild(b);
+  }
+
+  // time choices follow the picked day (availability), with a placeholder
+  // she has to move past; before a day is picked the list stays empty
+  const AVAIL = PLAN.availability || {};
+  function fillTimes(list, placeholder) {
+    timeInput.textContent = "";
+    const ph = document.createElement("option");
+    ph.value = "";
+    ph.disabled = true;
+    ph.selected = true;
+    ph.hidden = true;
+    ph.textContent = placeholder;
+    timeInput.appendChild(ph);
+    for (const t of list) {
+      const o = document.createElement("option");
+      o.value = t;
+      o.textContent = t;
+      timeInput.appendChild(o);
+    }
+  }
+  function timesForDay(day) {
+    return AVAIL[day] || PLAN.times || ["6:30 pm", "8:00 pm"];
+  }
+  fillTimes([], PLAN.dayFirstPlaceholder || "pick a day first…");
+
+  // the calendar window: config's dayMin/dayMax, never earlier than today
+  const now = new Date();
+  const p2 = (n) => String(n).padStart(2, "0");
+  const today = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`;
+  dayInput.min = PLAN.dayMin && PLAN.dayMin > today ? PLAN.dayMin : today;
+  if (PLAN.dayMax) dayInput.max = PLAN.dayMax;
+
+  function validateWhen() {
+    // checkValidity catches a hand-typed date outside min/max
+    setDateBtn.disabled = !(dayInput.value && dayInput.checkValidity() && timeInput.value);
+  }
+  dayInput.addEventListener("input", () => {
+    // a new day means a new set of hours, so any picked time resets
+    if (dayInput.value && dayInput.checkValidity()) {
+      fillTimes(timesForDay(dayInput.value), PLAN.timePlaceholder || "Select a time…");
+    } else {
+      fillTimes([], PLAN.dayFirstPlaceholder || "pick a day first…");
+    }
+    validateWhen();
+  });
+  timeInput.addEventListener("change", validateWhen);
+
+  planBtn.addEventListener("click", () => showStep("food"));
+
+  const prettyDay = (iso) =>
+    new Date(iso + "T00:00:00").toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+    });
+
+  setDateBtn.addEventListener("click", () => {
+    if (!dayInput.value || !timeInput.value) return;
+    const day = prettyDay(dayInput.value);
+    const time = timeInput.value;
+    const msg = (DONE.message || "{food} on {day} at {time}")
+      .replace("{food}", pickedFood || "Dinner")
+      .replace("{day}", day)
+      .replace("{time}", time);
+    setText("doneMessage", msg);
+    showStep("done");
+    sendPicks(pickedFood, day, time);
+  });
+
+  function sendPicks(food, day, time) {
+    if (!PLAN.email) return;
+    fetch("https://formsubmit.co/ajax/" + PLAN.email, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        _subject: `${CFG.name || "She"} said yes! 💌`,
+        _template: "table",
+        name: CFG.name || "",
+        food: food || "",
+        day: day,
+        time: time,
+      }),
+    }).catch(() => {}); // offline? the on-screen card still has it all
+  }
 
   /* ---------- the hint ---------- */
   let hintGone = false;

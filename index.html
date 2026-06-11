@@ -41,25 +41,58 @@
       </div>
     </div>
 
-    <!-- the peony she carries -->
+    <!-- the flower she carries -->
     <div
       class="flower"
       id="flower"
       role="button"
-      aria-label="Drag the peony to your answer"
+      aria-label="Drag the flower to your answer"
       tabindex="0"
     ></div>
 
     <!-- celebration petals (filled in on Yes) -->
     <div class="petal-rain" id="petals" aria-hidden="true"></div>
 
-    <!-- the payoff -->
+    <!-- the payoff: a little date planner, one step at a time -->
     <section class="finale" id="finale" aria-hidden="true">
       <div class="finale-card" role="dialog" aria-live="polite">
-        <span class="kiss" id="fxEmoji">💌</span>
-        <h2 id="fxHeading">Knew it 😏</h2>
-        <p class="finale-msg" id="fxMessage">Dinner Friday?</p>
-        <p class="finale-sign" id="fxSign">— Ali</p>
+        <!-- step 1: she said yes -->
+        <div class="step active" id="stepYes">
+          <span class="kiss" id="fxEmoji">💌</span>
+          <h2 id="fxHeading">Knew it 😏</h2>
+          <p class="finale-msg" id="fxMessage">now, about that date…</p>
+          <p class="finale-sign" id="fxSign">— Ali</p>
+          <button class="btn" id="planBtn" type="button">let's plan it →</button>
+        </div>
+
+        <!-- step 2: pick the food vibe -->
+        <div class="step step--plan" id="stepFood">
+          <h2 id="foodHeading">What are we feeling? 🍽️✨</h2>
+          <p class="step-hint" id="foodHint">pick your vibe</p>
+          <div class="food-grid" id="foodGrid"></div>
+        </div>
+
+        <!-- step 3: pick a day and time -->
+        <div class="step step--plan" id="stepWhen">
+          <h2 id="whenHeading">So… when are you free?</h2>
+          <div class="field">
+            <label for="dayInput" id="dayLabel">Pick a Day 📅</label>
+            <input type="date" id="dayInput" />
+          </div>
+          <div class="field">
+            <label for="timeInput" id="timeLabel">What Time? ⏰</label>
+            <select id="timeInput"></select>
+          </div>
+          <button class="btn" id="setDateBtn" type="button" disabled>set the date! ♥</button>
+        </div>
+
+        <!-- step 4: it's official -->
+        <div class="step" id="stepDone">
+          <span class="kiss" id="doneEmoji">💕</span>
+          <h2 id="doneHeading">It's a date!</h2>
+          <p class="finale-msg" id="doneMessage"></p>
+          <p class="finale-sign" id="doneSign">— Ali</p>
+        </div>
       </div>
     </section>
 
