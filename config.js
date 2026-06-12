@@ -9,7 +9,7 @@
 
 window.CONFIG = {
   // ── Who you're asking ──────────────────────────────────────
-  name: "Alice", // her name (shown big at the top)
+  name: "Nora", // her name (shown big at the top)
   question: "will you go out with me?", // the line under her name
 
   // ── The payoff when she says yes ──────────────────────────
@@ -44,24 +44,42 @@ window.CONFIG = {
 
     // step 2: when?
     whenHeading: "So… when are you free?",
+    // a soft little note under the heading (remove the line to hide it)
+    whenNote: "i'd really love to see you tonight 🙈 but no pressure at all",
     dayLabel: "Pick a Day 📅",
     timeLabel: "What Time? ⏰",
     timePlaceholder: "Select a time…",
     dayFirstPlaceholder: "pick a day first…",
+    unavailableText: "i'm not free that day 🙈 pick another?",
 
-    // the calendar only offers days between these two (inclusive)
-    dayMin: "2026-06-12",
-    dayMax: "2026-06-14",
+    // optional calendar window (inclusive). Omitted = any day from today on.
+    // dayMin: "2026-06-12",
+    // dayMax: "2026-06-14",
 
-    // your free hours per day — the time list follows the day she picks
+    // exact dates override everything — empty list = not available that day
     availability: {
-      "2026-06-12": ["9:00 pm", "10:00 pm", "11:00 pm"], // friday
-      "2026-06-13": ["6:00 pm", "7:00 pm", "8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"], // saturday
-      "2026-06-14": ["2:00 pm", "3:00 pm", "4:00 pm", "5:00 pm", "6:00 pm", "7:00 pm", "8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"], // sunday
+      "2026-06-12": ["8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"], // friday (tonight!)
+      "2026-06-13": ["5:00 pm", "6:00 pm", "7:00 pm", "8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"], // saturday
+      "2026-06-14": [], // sunday — not free
+      "2026-06-18": [], // thu–sun: amsterdam
+      "2026-06-19": [],
+      "2026-06-20": [],
+      "2026-06-21": [],
     },
 
-    // fallback time list, used for any pickable day not listed above
-    times: ["6:00 pm", "7:00 pm", "8:00 pm", "9:00 pm"],
+    // default free hours by day of the week (used when a date isn't listed above)
+    weekly: {
+      mon: ["7:00 pm", "8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"],
+      tue: ["7:00 pm", "8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"],
+      wed: ["7:00 pm", "8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"],
+      thu: ["7:00 pm", "8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"],
+      fri: ["7:00 pm", "8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"],
+      sat: ["5:00 pm", "6:00 pm", "7:00 pm", "8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"],
+      sun: ["5:00 pm", "6:00 pm", "7:00 pm", "8:00 pm", "9:00 pm", "10:00 pm", "11:00 pm"],
+    },
+
+    // last-resort time list if a day matches neither of the above
+    times: ["7:00 pm", "8:00 pm", "9:00 pm"],
 
     submitLabel: "set the date! ♥",
 

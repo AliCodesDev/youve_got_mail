@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>You've Got Mail</title>
+
+    <!-- link preview (iMessage / WhatsApp / etc.) -->
+    <meta property="og:title" content="you've got mail 💌" />
+    <meta property="og:description" content="a little something, just for you 🌷" />
+    <meta property="og:image" content="https://alicodesdev.github.io/youve_got_mail/preview.png" />
+    <meta property="og:url" content="https://alicodesdev.github.io/youve_got_mail/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="description" content="a little something, just for you 🌷" />
+    <meta name="theme-color" content="#ffd9e8" />
     <link
       rel="icon"
       href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%92%8C</text></svg>"
@@ -75,6 +85,7 @@
         <!-- step 3: pick a day and time -->
         <div class="step step--plan" id="stepWhen">
           <h2 id="whenHeading">So… when are you free?</h2>
+          <p class="step-hint" id="whenNote"></p>
           <div class="field">
             <label for="dayInput" id="dayLabel">Pick a Day 📅</label>
             <input type="date" id="dayInput" />

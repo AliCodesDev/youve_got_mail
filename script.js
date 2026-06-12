@@ -301,6 +301,11 @@
   setText("foodHeading", PLAN.foodHeading);
   setText("foodHint", PLAN.foodHint);
   setText("whenHeading", PLAN.whenHeading);
+  const whenNote = document.getElementById("whenNote");
+  if (whenNote) {
+    if (PLAN.whenNote) whenNote.textContent = PLAN.whenNote;
+    else whenNote.remove();
+  }
   setText("dayLabel", PLAN.dayLabel);
   setText("timeLabel", PLAN.timeLabel);
   setText("setDateBtn", PLAN.submitLabel);
@@ -359,8 +364,15 @@
       timeInput.appendChild(o);
     }
   }
+  // exact date → weekly default for that weekday → last-resort list.
+  // An empty list means "not available that day".
+  const WD = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
   function timesForDay(day) {
-    return AVAIL[day] || PLAN.times || ["6:30 pm", "8:00 pm"];
+    if (Object.prototype.hasOwnProperty.call(AVAIL, day)) return AVAIL[day];
+    const weekly = PLAN.weekly || {};
+    const wd = WD[new Date(day + "T00:00:00").getDay()];
+    if (weekly[wd]) return weekly[wd];
+    return PLAN.times || ["6:30 pm", "8:00 pm"];
   }
   fillTimes([], PLAN.dayFirstPlaceholder || "pick a day first…");
 
@@ -378,7 +390,13 @@
   dayInput.addEventListener("input", () => {
     // a new day means a new set of hours, so any picked time resets
     if (dayInput.value && dayInput.checkValidity()) {
-      fillTimes(timesForDay(dayInput.value), PLAN.timePlaceholder || "Select a time…");
+      const list = timesForDay(dayInput.value);
+      fillTimes(
+        list,
+        list.length
+          ? PLAN.timePlaceholder || "Select a time…"
+          : PLAN.unavailableText || "i'm not free that day 🙈 pick another?"
+      );
     } else {
       fillTimes([], PLAN.dayFirstPlaceholder || "pick a day first…");
     }
