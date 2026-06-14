@@ -436,6 +436,36 @@ body.celebrate .basket {
   line-height: 1;
 }
 
+/* the 3 top-level vibes sit a touch larger and roomier */
+.food-grid--vibes .food {
+  padding: 1.4em 0.4em 1.1em;
+  gap: 0.55em;
+}
+
+.food-grid--vibes .food-emoji {
+  font-size: 2.4em;
+}
+
+/* the "← back" link under the food sub-grid */
+.btn-back {
+  margin-top: 1.1em;
+  padding: 0.4em 0.6em;
+  border: none;
+  background: none;
+  color: #8a5a6c;
+  font: inherit;
+  font-weight: 700;
+  font-size: clamp(0.85rem, 2.8vw, 1rem);
+  cursor: pointer;
+  touch-action: auto;
+  opacity: 0.8;
+  transition: opacity 0.2s ease;
+}
+
+.btn-back:hover {
+  opacity: 1;
+}
+
 .food:hover {
   transform: translateY(-3px);
   background: rgba(255, 214, 232, 0.85);

@@ -276,12 +276,15 @@
   const PLAN = CFG.planner || {};
   const steps = {
     yes: document.getElementById("stepYes"),
+    vibe: document.getElementById("stepVibe"),
     food: document.getElementById("stepFood"),
     when: document.getElementById("stepWhen"),
     done: document.getElementById("stepDone"),
   };
   const planBtn = document.getElementById("planBtn");
+  const vibeGrid = document.getElementById("vibeGrid");
   const foodGrid = document.getElementById("foodGrid");
+  const foodBackBtn = document.getElementById("foodBackBtn");
   const dayInput = document.getElementById("dayInput");
   const timeInput = document.getElementById("timeInput");
   const setDateBtn = document.getElementById("setDateBtn");
@@ -290,7 +293,7 @@
     if (el && v != null) el.textContent = v;
   };
 
-  let pickedFood = "";
+  let pickedPlan = ""; // Coffee / Drinks / or the chosen food
 
   function showStep(name) {
     for (const k in steps) steps[k].classList.toggle("active", k === name);
@@ -298,8 +301,9 @@
 
   // wording from config
   if (CFG.yes && CFG.yes.button) setText("planBtn", CFG.yes.button);
-  setText("foodHeading", PLAN.foodHeading);
-  setText("foodHint", PLAN.foodHint);
+  setText("vibeHeading", PLAN.vibeHeading);
+  setText("vibeHint", PLAN.vibeHint);
+  setText("foodBackBtn", PLAN.backLabel);
   setText("whenHeading", PLAN.whenHeading);
   const whenNote = document.getElementById("whenNote");
   if (whenNote) {
@@ -314,35 +318,63 @@
   setText("doneHeading", DONE.heading);
   setText("doneSign", DONE.signature);
 
-  // build the food grid from config
-  const FOODS =
-    PLAN.foods && PLAN.foods.length
-      ? PLAN.foods
-      : [
-          { emoji: "🍕", label: "Pizza" },
-          { emoji: "🍣", label: "Sushi" },
-          { emoji: "🍔", label: "Burgers" },
-        ];
-  for (const f of FOODS) {
+  // a clickable tile, reused for both the vibe grid and the food sub-grid
+  function makeTile(item, onPick) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "food";
     const em = document.createElement("span");
     em.className = "food-emoji";
-    em.textContent = f.emoji || "🍽️";
+    em.textContent = item.emoji || "🍽️";
     const lb = document.createElement("span");
     lb.className = "food-label";
-    lb.textContent = f.label || "";
+    lb.textContent = item.label || "";
     b.append(em, lb);
-    b.addEventListener("click", () => {
-      pickedFood = f.label || "";
-      foodGrid
-        .querySelectorAll(".food")
-        .forEach((el) => el.classList.remove("selected"));
-      b.classList.add("selected");
-      window.setTimeout(() => showStep("when"), 380); // let the highlight land
+    b.addEventListener("click", () => onPick(b));
+    return b;
+  }
+
+  // flash the chosen tile, then advance
+  function pickTile(grid, btn, next) {
+    grid.querySelectorAll(".food").forEach((el) => el.classList.remove("selected"));
+    btn.classList.add("selected");
+    window.setTimeout(next, 380);
+  }
+
+  // step 1: the vibe grid — Coffee / Drinks / Food… A vibe carrying a
+  // `foods` list drills into the sub-grid; otherwise its label is the pick.
+  const VIBES =
+    PLAN.vibes && PLAN.vibes.length
+      ? PLAN.vibes
+      : [
+          { emoji: "☕", label: "Coffee" },
+          { emoji: "🍸", label: "Drinks" },
+          { emoji: "🍽️", label: "Food", foods: [{ emoji: "🍕", label: "Pizza" }] },
+        ];
+  let foodBuilt = false;
+  for (const v of VIBES) {
+    const tile = makeTile(v, (btn) => {
+      if (v.foods && v.foods.length) {
+        setText("foodHeading", v.heading || "What are we eating? 😋");
+        setText("foodHint", v.hint || PLAN.vibeHint);
+        if (!foodBuilt) {
+          for (const f of v.foods) {
+            foodGrid.appendChild(
+              makeTile(f, (fb) => {
+                pickedPlan = f.label || "";
+                pickTile(foodGrid, fb, () => showStep("when"));
+              })
+            );
+          }
+          foodBuilt = true;
+        }
+        pickTile(vibeGrid, btn, () => showStep("food"));
+      } else {
+        pickedPlan = v.label || "";
+        pickTile(vibeGrid, btn, () => showStep("when"));
+      }
     });
-    foodGrid.appendChild(b);
+    vibeGrid.appendChild(tile);
   }
 
   // time choices follow the picked day (availability), with a placeholder
@@ -404,7 +436,15 @@
   });
   timeInput.addEventListener("change", validateWhen);
 
-  planBtn.addEventListener("click", () => showStep("food"));
+  planBtn.addEventListener("click", () => showStep("vibe"));
+
+  // "← back" from the food sub-grid returns to the vibe choice
+  if (foodBackBtn) {
+    foodBackBtn.addEventListener("click", () => {
+      vibeGrid.querySelectorAll(".food").forEach((el) => el.classList.remove("selected"));
+      showStep("vibe");
+    });
+  }
 
   const prettyDay = (iso) =>
     new Date(iso + "T00:00:00").toLocaleDateString("en-US", {
@@ -417,16 +457,18 @@
     if (!dayInput.value || !timeInput.value) return;
     const day = prettyDay(dayInput.value);
     const time = timeInput.value;
-    const msg = (DONE.message || "{food} on {day} at {time}")
-      .replace("{food}", pickedFood || "Dinner")
+    const pick = pickedPlan || "Our date";
+    const msg = (DONE.message || "{pick} on {day} at {time}")
+      .replace("{pick}", pick)
+      .replace("{food}", pick) // {food} kept working for older configs
       .replace("{day}", day)
       .replace("{time}", time);
     setText("doneMessage", msg);
     showStep("done");
-    sendPicks(pickedFood, day, time);
+    sendPicks(pickedPlan, day, time);
   });
 
-  function sendPicks(food, day, time) {
+  function sendPicks(plan, day, time) {
     if (!PLAN.email) return;
     fetch("https://formsubmit.co/ajax/" + PLAN.email, {
       method: "POST",
@@ -435,7 +477,7 @@
         _subject: `${CFG.name || "She"} said yes! 💌`,
         _template: "table",
         name: CFG.name || "",
-        food: food || "",
+        plan: plan || "",
         day: day,
         time: time,
       }),

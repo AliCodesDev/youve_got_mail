@@ -75,11 +75,19 @@
           <button class="btn" id="planBtn" type="button">let's plan it →</button>
         </div>
 
-        <!-- step 2: pick the food vibe -->
+        <!-- step 2a: what kind of date? -->
+        <div class="step step--plan" id="stepVibe">
+          <h2 id="vibeHeading">What are we feeling? ☕🍸🍽️</h2>
+          <p class="step-hint" id="vibeHint">pick your vibe</p>
+          <div class="food-grid food-grid--vibes" id="vibeGrid"></div>
+        </div>
+
+        <!-- step 2b: if Food — pick what to eat -->
         <div class="step step--plan" id="stepFood">
-          <h2 id="foodHeading">What are we feeling? 🍽️✨</h2>
+          <h2 id="foodHeading">What are we eating? 😋</h2>
           <p class="step-hint" id="foodHint">pick your vibe</p>
           <div class="food-grid" id="foodGrid"></div>
+          <button class="btn-back" id="foodBackBtn" type="button">← back</button>
         </div>
 
         <!-- step 3: pick a day and time -->

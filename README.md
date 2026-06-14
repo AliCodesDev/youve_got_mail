@@ -10,8 +10,9 @@ A flower (tulip or peony — your pick) sits at the top; she drags it down into 
   on the path, so she meets it first — it dodges away and refuses the drop (the
   flower springs back) if she ever forces it.
 - Dropping in **Yes** → a petal-burst, your message… and a little **date planner**:
-  she picks the food vibe (pizza? sushi? coffee?), then a day and time, and her
-  picks are quietly emailed to you while the "It's a date!" card seals the deal.
+  she picks the vibe (**Coffee**, **Drinks**, or **Food** → pizza/sushi/…), then a
+  day and time, and her picks are quietly emailed to you while the "It's a date!"
+  card seals the deal.
 
 One drag-and-drop mechanic (built on Pointer Events) drives both touch and mouse,
 so it behaves reliably on phone and desktop alike.
@@ -42,10 +43,12 @@ window.CONFIG = {
 ```
 
 - **Name / question / message** — the text she sees.
-- **planner** — the date-planner steps: food options (add/remove freely), the
-  calendar window (`dayMin`/`dayMax`), your free hours per day (`availability`,
-  with `times` as the fallback list), and the final "It's a date!" card
-  (`{food}` / `{day}` / `{time}` get filled in with her picks).
+- **planner** — the date-planner steps: the **vibes** (each is a tile; one with a
+  `foods` list drills into a food sub-grid, one without is a final pick like Coffee
+  or Drinks), the optional `whenNote`, the calendar window (`dayMin`/`dayMax`), your
+  free hours by weekday (`weekly`) with exact-date overrides (`availability`, empty
+  list `[]` = unavailable), and the final "It's a date!" card (`{pick}` / `{day}` /
+  `{time}` get filled in with her choices).
 - **planner.email** — where her picks are sent, via the free
   [formsubmit.co](https://formsubmit.co) relay. **One-time setup:** the very
   first submission emails that address an activation link — run through the
