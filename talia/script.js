@@ -107,11 +107,11 @@
 
   function setLevel(t) {
     // t: 0 = full, 1 = just the grounds left
-    coffee.setAttribute("rx", (58 * (1 - 0.32 * t)).toFixed(1));
-    coffee.setAttribute("ry", (12 * (1 - 0.32 * t)).toFixed(1));
-    coffee.setAttribute("cy", (121 + 5 * t).toFixed(1));
-    crema.setAttribute("rx", (44 * (1 - t)).toFixed(1));
-    crema.setAttribute("ry", (8 * (1 - t)).toFixed(1));
+    coffee.setAttribute("rx", (63 * (1 - 0.32 * t)).toFixed(1));
+    coffee.setAttribute("ry", (12.5 * (1 - 0.32 * t)).toFixed(1));
+    coffee.setAttribute("cy", (119 + 5 * t).toFixed(1));
+    crema.setAttribute("rx", (48 * (1 - t)).toFixed(1));
+    crema.setAttribute("ry", (8.5 * (1 - t)).toFixed(1));
     crema.setAttribute("opacity", (0.85 * (1 - t)).toFixed(2));
   }
 

@@ -77,43 +77,50 @@
         <svg class="cup-side" id="cupSide" viewBox="0 0 300 300" role="button" aria-label="الفنجان">
           <defs>
             <linearGradient id="porc" x1="0" x2="1">
-              <stop offset="0" stop-color="#d9d2c6" />
+              <stop offset="0" stop-color="#e2dcd2" />
               <stop offset="0.35" stop-color="#ffffff" />
-              <stop offset="0.75" stop-color="#f3efe8" />
-              <stop offset="1" stop-color="#cfc7b9" />
+              <stop offset="0.75" stop-color="#f7f4ef" />
+              <stop offset="1" stop-color="#d9d2c7" />
             </linearGradient>
-            <clipPath id="rimClip"><ellipse cx="150" cy="120" rx="58" ry="12" /></clipPath>
+            <clipPath id="rimClip"><ellipse cx="150" cy="118" rx="63" ry="12.5" /></clipPath>
+            <clipPath id="bodyClip"><path d="M84 118 C 92 124, 97 134, 99 148 C 103 186, 114 220, 130 227 L170 227 C 186 220, 197 186, 201 148 C 203 134, 208 124, 216 118 Z" /></clipPath>
           </defs>
-          <ellipse cx="150" cy="244" rx="118" ry="24" fill="#cfc6b5" />
-          <ellipse cx="150" cy="238" rx="118" ry="24" fill="#fbf8f2" stroke="#c9a14a" stroke-width="2.5" />
-          <ellipse cx="150" cy="236" rx="72" ry="13" fill="none" stroke="#2c5aa0" stroke-width="2" stroke-dasharray="3 5" />
+          <!-- saucer -->
+          <ellipse cx="150" cy="244" rx="118" ry="24" fill="#d8d1c5" />
+          <ellipse cx="150" cy="238" rx="118" ry="24" fill="#fbf9f5" stroke="#d6cec2" stroke-width="2" />
+          <ellipse cx="150" cy="236" rx="78" ry="13.5" fill="none" stroke="#e24a32" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round" />
+          <ellipse cx="150" cy="236" rx="78" ry="13.5" fill="none" stroke="#45bfb3" stroke-width="2.5" stroke-dasharray="3 9" stroke-dashoffset="6" stroke-linecap="round" />
 
+          <!-- the finjan: handle-less Lebanese cup, flared lip, small foot -->
           <g id="cupG">
-            <path d="M206 140 C 250 138, 250 192, 196 196" fill="none" stroke="#e8e2d6" stroke-width="11" stroke-linecap="round" />
-            <path d="M206 140 C 250 138, 250 192, 196 196" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" />
-            <path d="M90 120 C 92 185, 106 224, 126 229 L174 229 C 194 224, 208 185, 210 120 Z" fill="url(#porc)" stroke="#bdb3a2" stroke-width="1.5" />
-            <!-- blue & gold band -->
-            <path d="M95 152 C 130 162, 170 162, 205 152" fill="none" stroke="#2c5aa0" stroke-width="3" />
-            <g fill="#2c5aa0">
-              <circle cx="110" cy="166" r="3" /><circle cx="130" cy="170" r="3" /><circle cx="150" cy="171" r="3" />
-              <circle cx="170" cy="170" r="3" /><circle cx="190" cy="166" r="3" />
+            <path d="M131 227 L133 234 L167 234 L169 227 Z" fill="#ebe5da" stroke="#d6cec2" stroke-width="1.2" />
+            <path d="M84 118 C 92 124, 97 134, 99 148 C 103 186, 114 220, 130 227 L170 227 C 186 220, 197 186, 201 148 C 203 134, 208 124, 216 118 Z" fill="url(#porc)" stroke="#cfc6b9" stroke-width="1.5" />
+            <!-- red leaves and teal tulips on red fern stems -->
+            <g clip-path="url(#bodyClip)">
+              <path transform="translate(104 150) scale(0.55 1)" d="M0 0 C 8 18, 8 42, 0 60 C -8 42, -8 18, 0 0 Z" fill="#e24a32" />
+              <g transform="translate(126 147) scale(0.85 1)"><g fill="none" stroke="#45bfb3" stroke-width="2.4" stroke-linecap="round"><path d="M-9 0 C -9 11, 9 11, 9 0" /><path d="M0 -3 C -4 3, -3 8, 0 10 C 3 8, 4 3, 0 -3" /><path d="M-9 0 C -6 2, -4 5, -3 8" /><path d="M9 0 C 6 2, 4 5, 3 8" /></g><path d="M0 10 L0 62 M0 17 L-8.0 13 M0 17 L8.0 13 M0 22 L-7.5 18 M0 22 L7.5 18 M0 27 L-7.1 23 M0 27 L7.1 23 M0 32 L-6.7 28 M0 32 L6.7 28 M0 37 L-6.2 33 M0 37 L6.2 33 M0 42 L-5.8 38 M0 42 L5.8 38 M0 47 L-5.3 43 M0 47 L5.3 43 M0 52 L-4.8 48 M0 52 L4.8 48 M0 57 L-4.4 53 M0 57 L4.4 53" fill="none" stroke="#e24a32" stroke-width="2" stroke-linecap="round" /></g>
+              <path transform="translate(150 150) scale(1 1)" d="M0 0 C 8 18, 8 42, 0 60 C -8 42, -8 18, 0 0 Z" fill="#e24a32" />
+              <g transform="translate(174 147) scale(0.85 1)"><g fill="none" stroke="#45bfb3" stroke-width="2.4" stroke-linecap="round"><path d="M-9 0 C -9 11, 9 11, 9 0" /><path d="M0 -3 C -4 3, -3 8, 0 10 C 3 8, 4 3, 0 -3" /><path d="M-9 0 C -6 2, -4 5, -3 8" /><path d="M9 0 C 6 2, 4 5, 3 8" /></g><path d="M0 10 L0 62 M0 17 L-8.0 13 M0 17 L8.0 13 M0 22 L-7.5 18 M0 22 L7.5 18 M0 27 L-7.1 23 M0 27 L7.1 23 M0 32 L-6.7 28 M0 32 L6.7 28 M0 37 L-6.2 33 M0 37 L6.2 33 M0 42 L-5.8 38 M0 42 L5.8 38 M0 47 L-5.3 43 M0 47 L5.3 43 M0 52 L-4.8 48 M0 52 L4.8 48 M0 57 L-4.4 53 M0 57 L4.4 53" fill="none" stroke="#e24a32" stroke-width="2" stroke-linecap="round" /></g>
+              <path transform="translate(196 150) scale(0.55 1)" d="M0 0 C 8 18, 8 42, 0 60 C -8 42, -8 18, 0 0 Z" fill="#e24a32" />
             </g>
-            <path d="M104 190 C 135 198, 165 198, 196 190" fill="none" stroke="#c9a14a" stroke-width="2" />
+            <path d="M99 148 C 103 186, 114 220, 130 227" fill="none" stroke="rgba(150,135,115,.18)" stroke-width="6" />
+            <path d="M201 148 C 197 186, 186 220, 170 227" fill="none" stroke="rgba(150,135,115,.18)" stroke-width="6" />
             <g id="mouth">
-            <ellipse cx="150" cy="120" rx="60" ry="13.5" fill="#efe8dc" stroke="#c9a14a" stroke-width="3" />
-            <g clip-path="url(#rimClip)">
-              <ellipse id="coffee" cx="150" cy="121" rx="58" ry="12" fill="#3a2214" />
-              <ellipse id="crema" cx="150" cy="121" rx="44" ry="8" fill="#7a4e2c" opacity="0.85" />
+              <ellipse cx="150" cy="118" rx="66" ry="14" fill="#f3eee6" stroke="#d6cec2" stroke-width="2" />
+              <g clip-path="url(#rimClip)">
+                <ellipse id="coffee" cx="150" cy="119" rx="63" ry="12.5" fill="#3a2214" />
+                <ellipse id="crema" cx="150" cy="119" rx="48" ry="8.5" fill="#7a4e2c" opacity="0.85" />
+              </g>
             </g>
-            </g>
-            <path id="lip" d="M90 120 C 120 128, 180 128, 210 120" fill="none" stroke="#c9a14a" stroke-width="3" opacity="0" />
+            <path id="lip" d="M84 118 C 120 127, 180 127, 216 118" fill="none" stroke="#d6cec2" stroke-width="2.5" opacity="0" />
           </g>
         </svg>
 
         <!-- top-down view: the reading -->
         <svg class="cup-top" id="cupTop" viewBox="0 0 300 300" aria-hidden="true">
-          <circle cx="150" cy="150" r="140" fill="#fbf8f2" stroke="#c9a14a" stroke-width="5" />
-          <circle cx="150" cy="150" r="128" fill="none" stroke="#2c5aa0" stroke-width="2" stroke-dasharray="4 6" />
+          <circle cx="150" cy="150" r="140" fill="#fbf9f5" stroke="#d6cec2" stroke-width="4" />
+          <circle cx="150" cy="150" r="129" fill="none" stroke="#e24a32" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round" />
+          <circle cx="150" cy="150" r="129" fill="none" stroke="#45bfb3" stroke-width="2.5" stroke-dasharray="3 9" stroke-dashoffset="6" stroke-linecap="round" />
           <circle cx="150" cy="150" r="118" fill="#f1ebe1" />
           <g id="grounds" filter="url(#smudge)" fill="#4a2c18"></g>
           <!-- the shapes she'll "see" -->
