@@ -118,6 +118,9 @@ body.on-card .grain { opacity: 0.12; }
 @font-palette-values --inkWhite { font-family: "Aref Ruqaa Ink"; override-colors: 0 #ffffff, 1 #ffffff, 2 #ffffff, 3 #ffffff; }
 .red, .sig { font-palette: --inkRed; }
 .maroon, .ochre, .reading p, .after { font-palette: --inkBlack; }
+/* iPhone Safari ignores the palette override above and shows the ink font's own colours,
+   so black writing uses the plain (single-colour) cut of the same Ruqaa letters */
+.maroon, .ochre, .reading p, .after, .brush-btn.no { font-family: "Aref Ruqaa", "Amiri", serif; color: #111; }
 
 .sign {
   position: relative;
@@ -218,7 +221,7 @@ body.on-card .grain { opacity: 0.12; }
 
 .reading { min-height: 120px; width: min(100%, 420px); display: flex; flex-direction: column; gap: 6px; }
 .reading p {
-  font-family: var(--paint-font);
+  font-family: "Aref Ruqaa", "Amiri", serif; /* solid black on iPhone too */
   font-weight: 700;
   font-size: clamp(21px, 6vw, 26px);
   color: var(--maroon);
@@ -368,7 +371,7 @@ body.on-card .wall { filter: brightness(0.9); }
 }
 .poem span { display: block; animation: inkIn 0.5s ease both; }
 
-.after { font-family: var(--paint-font); font-weight: 700; font-size: 26px; color: var(--maroon); margin-top: 8px; }
+.after { font-family: "Aref Ruqaa", "Amiri", serif; font-weight: 700; font-size: 26px; color: var(--maroon); margin-top: 8px; }
 .sig { font-family: var(--paint-font); font-weight: 700; font-size: 30px; color: var(--red); margin-bottom: 20px; }
 
 @media (prefers-reduced-motion: reduce) {
