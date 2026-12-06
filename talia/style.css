@@ -1,0 +1,420 @@
+/* ============================================================
+   تاليا ☕ — painted-wall street lettering + صباح الخير kitsch
+   ============================================================ */
+
+:root {
+  --wall: #ffffff;
+  --red: #c41f2a;
+  --maroon: #7a1f22;
+  --ochre: #c98a1c;
+  --ink: #3b2a20;
+  --paint-font: "Aref Ruqaa", "Amiri", serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Cairo", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--wall);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- the wall ---------- */
+.wall {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 12% 88%, rgba(120, 96, 62, 0.28), transparent 70%),
+    radial-gradient(ellipse 45% 30% at 90% 10%, rgba(95, 85, 65, 0.22), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 95% 75%, rgba(150, 130, 95, 0.18), transparent 70%),
+    radial-gradient(ellipse 70% 55% at 50% 45%, rgba(255, 255, 255, 0.55), transparent 75%),
+    linear-gradient(180deg, #ece7db 0%, #e3dccb 60%, #cfc5b0 100%);
+}
+.wall::after {
+  /* big blotchy stains */
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .48 0 0 0 0 .36 0 0 0 1.6 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  background-size: cover;
+}
+.peel {
+  position: absolute;
+  background: #9fb0b3; /* old blue-grey paint underneath */
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.25);
+  opacity: 0.35;
+}
+.p1 { top: 6%; left: 4%; width: 46px; height: 22px; border-radius: 40% 60% 30% 70% / 60% 30% 70% 40%; transform: rotate(-8deg); }
+.p2 { bottom: 14%; right: 6%; width: 70px; height: 30px; border-radius: 60% 40% 70% 30% / 40% 70% 30% 60%; }
+.p3 { top: 48%; left: -10px; width: 34px; height: 54px; border-radius: 30% 70% 60% 40% / 50% 40% 60% 50%; }
+.drip {
+  position: absolute;
+  width: 3px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(rgba(110, 90, 60, 0.35), transparent);
+}
+.d1 { top: 0; right: 22%; height: 18vh; }
+.d2 { top: 0; left: 30%; height: 11vh; }
+
+/* film-grain over everything so the paint sinks into the wall */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .34 0 0 0 0 .26 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  transition: opacity 0.6s;
+}
+body.on-card .grain { opacity: 0.12; }
+
+/* ---------- scenes ---------- */
+.scene {
+  position: relative;
+  z-index: 1;
+  display: none;
+  min-height: 100svh;
+  padding: max(28px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+.scene.active {
+  display: flex;
+  animation: brushIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes brushIn {
+  from { opacity: 0; clip-path: inset(0 0 0 100%); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+/* ---------- hand-painted lettering ---------- */
+.paint {
+  font-family: var(--paint-font);
+  font-weight: 700;
+  line-height: 1.25;
+  filter: url(#paint);
+}
+.red { color: var(--red); }
+.maroon { color: var(--maroon); }
+.ochre { color: var(--ochre); }
+
+.sign {
+  position: relative;
+  width: min(100%, 460px);
+  padding: 8px 6px 4px;
+}
+.huge { font-size: clamp(76px, 28vw, 130px); line-height: 1.05; transform: rotate(-2deg); }
+.big { font-size: clamp(48px, 15vw, 76px); transform: rotate(-1.5deg); }
+.mid { font-size: clamp(30px, 9vw, 46px); }
+.tag { font-size: clamp(24px, 7vw, 32px); margin-top: 2px; }
+.list { font-size: clamp(32px, 10vw, 46px); transform: rotate(1deg); }
+.list.small { font-size: clamp(25px, 7.6vw, 34px); transform: rotate(-1deg); }
+.list i { font-style: normal; color: var(--red); padding: 0 4px; }
+.list .nope { color: var(--red); font-family: "Cairo", sans-serif; font-weight: 800; font-size: 1.05em; }
+.corner {
+  font-size: clamp(18px, 5vw, 24px);
+  text-align: right;
+  transform: rotate(-4deg);
+  margin-bottom: 6px;
+}
+.corner .num { font-size: 0.7em; display: inline-block; transform: rotate(-12deg); }
+
+/* painted divider: two swirls and a yellow dot, like the shop sign */
+.ornament { height: 34px; margin: 6px auto; width: 80%; filter: url(#paint); }
+.ornament svg { width: 100%; height: 100%; }
+
+.flowers {
+  display: flex;
+  justify-content: space-between;
+  width: min(100%, 460px);
+  margin-top: -6px;
+  pointer-events: none;
+}
+.flowers span { width: 58px; height: 96px; filter: url(#paint); }
+.flowers .flip { transform: scaleX(-1); }
+.flowers.low { position: absolute; bottom: 16px; padding: 0 12px; left: 50%; transform: translateX(-50%); }
+
+.whisper { font-size: 15px; color: #6e5d4c; opacity: 0.85; }
+
+/* ---------- painted buttons ---------- */
+.brush-btn {
+  font-family: var(--paint-font);
+  font-weight: 700;
+  font-size: clamp(24px, 7vw, 32px);
+  color: #fff8ef;
+  background: var(--red);
+  border: none;
+  padding: 6px 26px 12px;
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  box-shadow: 0 0 0 3px rgba(196, 31, 42, 0.25), 0 6px 0 rgba(90, 20, 20, 0.25);
+  cursor: pointer;
+  filter: url(#paint);
+  transition: transform 0.15s, opacity 0.3s;
+  touch-action: manipulation;
+}
+.brush-btn:active { transform: scale(0.95) rotate(-1deg); }
+.brush-btn:disabled { opacity: 0.35; cursor: default; }
+.brush-btn.hidden { visibility: hidden; opacity: 0; }
+
+.answers { display: flex; gap: 22px; align-items: center; justify-content: center; min-height: 70px; }
+.brush-btn.no {
+  background: transparent;
+  color: var(--maroon);
+  box-shadow: inset 0 0 0 3px var(--maroon);
+}
+.brush-btn.no.loose {
+  position: fixed;
+  z-index: 40;
+  transition: left 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), top 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* ---------- the cup ---------- */
+.cup-stage { position: relative; width: min(78vw, 320px); aspect-ratio: 1; }
+.cup-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cup-side { cursor: pointer; transition: opacity 0.6s, transform 0.6s; }
+.cup-top { opacity: 0; transform: scale(0.6) rotate(-30deg); transition: opacity 0.8s, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); pointer-events: none; }
+.cup-stage.reveal .cup-side { opacity: 0; transform: translateY(-60px) scale(0.9); }
+.cup-stage.reveal .cup-top { opacity: 1; transform: none; }
+
+#cupG { transform-box: view-box; transform-origin: 150px 175px; transition: transform 0.35s; }
+#coffee, #crema { transition: all 0.5s ease; }
+#mouth, #lip { transition: opacity 0.2s; }
+.cup-side.flipped #mouth, .cup-side.waiting #mouth { opacity: 0; transition-delay: 0.55s; }
+.cup-side.flipped #lip, .cup-side.waiting #lip { opacity: 1; transition-delay: 0.55s; }
+.cup-side.sip #cupG { transform: rotate(-14deg) translate(-6px, -18px); }
+.cup-side.flipped #cupG { animation: flipCup 1.3s cubic-bezier(0.5, 0, 0.3, 1) forwards; }
+@keyframes flipCup {
+  0% { transform: none; }
+  35% { transform: translateY(-70px) rotate(20deg); }
+  75% { transform: translateY(-50px) rotate(185deg); }
+  100% { transform: translateY(2px) rotate(180deg); }
+}
+.cup-side.waiting #cupG { transform: translateY(2px) rotate(180deg); animation: wiggle 1.4s ease-in-out infinite; }
+@keyframes wiggle {
+  0%, 100% { transform: translateY(2px) rotate(180deg); }
+  50% { transform: translateY(2px) rotate(183deg); }
+}
+
+.shape { transition: opacity 0.6s, filter 0.6s; opacity: 0.55; }
+.shape.lit { opacity: 1; filter: drop-shadow(0 0 6px rgba(201, 138, 28, 0.9)); }
+
+.reading { min-height: 120px; width: min(100%, 420px); display: flex; flex-direction: column; gap: 6px; }
+.reading p {
+  font-family: var(--paint-font);
+  font-weight: 700;
+  font-size: clamp(21px, 6vw, 26px);
+  color: var(--maroon);
+  animation: inkIn 0.6s ease both;
+}
+@keyframes inkIn { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } }
+
+/* ---------- memes ---------- */
+.meme-frame {
+  background: #fff;
+  padding: 8px;
+  box-shadow: 0 10px 24px rgba(40, 25, 10, 0.3);
+  transform: rotate(-2deg);
+  width: min(92%, 420px);
+}
+.meme-frame img { display: block; width: 100%; height: auto; }
+.big-meme { animation: popIn 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes popIn { from { transform: scale(0.3) rotate(-12deg); opacity: 0; } }
+
+.stickers { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+.sticker {
+  position: absolute;
+  width: min(62vw, 280px);
+  background: #fff;
+  padding: 5px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+  animation: stick 6s ease forwards;
+}
+.sticker img { display: block; width: 100%; }
+@keyframes stick {
+  0% { transform: scale(0.2) rotate(var(--r)); opacity: 0; }
+  5% { transform: scale(1.08) rotate(var(--r)); opacity: 1; }
+  9% { transform: scale(1) rotate(var(--r)); }
+  90% { opacity: 1; }
+  100% { transform: scale(0.95) rotate(var(--r)); opacity: 0; }
+}
+
+/* ---------- the form ---------- */
+.form { display: flex; flex-direction: column; gap: 6px; width: min(100%, 340px); text-align: right; }
+.form label { font-size: 26px; margin-top: 8px; }
+.form input,
+.form select {
+  font-family: "Cairo", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  background: rgba(255, 252, 245, 0.75);
+  border: 2.5px solid var(--maroon);
+  border-radius: 14px 4px 16px 6px / 6px 16px 4px 14px;
+  padding: 12px 14px;
+  width: 100%;
+  min-height: 52px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* ---------- the صباح الخير greeting card ---------- */
+body.on-card .wall { filter: brightness(0.9); }
+.card-scene { justify-content: flex-start; gap: 16px; }
+.greeting {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 3 / 4.3;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 14px 30px rgba(40, 25, 10, 0.35);
+  background:
+    linear-gradient(180deg, #f6dcb8 0%, #f8cf96 28%, #f7b56e 46%, #e9a35e 52%, #8a8a4a 62%, #4f6a34 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 14px;
+  animation: popIn 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.sun {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 70%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #fffef0 0 9%, rgba(255, 240, 190, 0.85) 18%, rgba(255, 210, 140, 0.35) 40%, transparent 68%);
+}
+.field { position: absolute; inset: 52% 0 0 0; }
+.field i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(0.6px);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.5);
+}
+.cutout {
+  position: absolute;
+  z-index: 2;
+  object-fit: cover;
+  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 62%, transparent 100%);
+}
+.c1 { width: 33%; aspect-ratio: 1; top: 24%; left: 1%; }
+.c2 { width: 35%; aspect-ratio: 1; bottom: 14%; left: -1%; }
+
+.glow {
+  position: relative;
+  z-index: 3;
+  font-family: "Lalezar", var(--paint-font);
+  font-weight: 400;
+  line-height: 1.1;
+  background: linear-gradient(180deg, #fff3a8 0%, #ffcf4a 45%, #f27a1a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(120, 50, 0, 0.55)) drop-shadow(0 0 10px rgba(255, 200, 80, 0.55));
+}
+.g-top { font-size: clamp(30px, 9vw, 42px); }
+.g-mid { font-size: clamp(38px, 11.5vw, 54px); margin-top: 2px; }
+.g-bottom {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  font-size: clamp(48px, 15vw, 70px);
+  background: linear-gradient(180deg, #ffe07a 0%, #ff8a2a 55%, #d8401a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.poem {
+  position: relative;
+  z-index: 3;
+  align-self: flex-end;
+  max-width: 62%;
+  margin-top: 14px;
+  text-align: right;
+  font-family: "Cairo", sans-serif;
+  font-weight: 800;
+  font-size: clamp(15px, 4.4vw, 20px);
+  line-height: 1.6;
+  color: #fff;
+  text-shadow: 0 0 2px #000, 0 0 3px #000, 1px 1px 0 #000, -1px -1px 0 #000;
+}
+.poem span { display: block; animation: inkIn 0.5s ease both; }
+
+.after { font-family: var(--paint-font); font-weight: 700; font-size: 26px; color: var(--maroon); margin-top: 8px; }
+.sig { font-family: var(--paint-font); font-weight: 700; font-size: 30px; color: var(--red); margin-bottom: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- page-1 memes ---------- */
+.intro-memes {
+  direction: ltr; /* keep couple on the left, rose guy on the right */
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(100%, 460px);
+}
+.polaroid {
+  width: 47%;
+  background: #fff;
+  padding: 6px 6px 8px;
+  box-shadow: 0 6px 16px rgba(40, 25, 10, 0.25);
+  animation: popIn 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.polaroid img { display: block; width: 100%; height: auto; }
+.polaroid.left { transform: rotate(-5deg); animation-delay: 0.5s; }
+.polaroid.right { transform: rotate(4deg); margin-top: 18px; animation-delay: 0.8s; }
+.polaroid figcaption,
+.sticker-cap {
+  direction: ltr;
+  font-family: "Caveat", cursive;
+  font-size: clamp(17px, 4.8vw, 21px);
+  line-height: 1.05;
+  color: #222;
+  padding-top: 6px;
+}
+
+/* the dare under Yes / No */
+.dare {
+  font-size: clamp(20px, 5.8vw, 26px);
+  line-height: 1.4;
+  transform: rotate(-1.5deg);
+  animation: dareNudge 2.8s ease-in-out 1.5s infinite;
+}
+@keyframes dareNudge {
+  0%, 86%, 100% { transform: rotate(-1.5deg); }
+  90% { transform: rotate(-4deg) scale(1.04); }
+  95% { transform: rotate(1.5deg) scale(1.04); }
+}
+
+/* taunts that pop up on the white space when she presses "لأ" */
+.taunt {
+  position: absolute;
+  z-index: 2; /* taunts sit above the memes */
+  font-size: clamp(30px, 9vw, 42px);
+  white-space: nowrap;
+  padding: 2px 8px;
+  animation: tauntPop 3.6s ease forwards;
+}
+@keyframes tauntPop {
+  0% { transform: scale(0.3) rotate(var(--r)); opacity: 0; }
+  8% { transform: scale(1.15) rotate(var(--r)); opacity: 1; }
+  14% { transform: scale(1) rotate(var(--r)); }
+  85% { opacity: 1; }
+  100% { transform: scale(1) rotate(var(--r)); opacity: 0; }
+}

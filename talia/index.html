@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>بصّارة الحارة ☕</title>
+
+    <!-- link preview (WhatsApp / iMessage / Instagram) -->
+    <meta property="og:title" content="يومك حلو ولا اتدخّل؟ ☕" />
+    <meta property="og:description" content="البصّارة عندها شي إلك يا تاليا 👀" />
+    <meta property="og:image" content="https://alicodesdev.github.io/youve_got_mail/talia/memes/yomak-helo.jpg" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Lalezar&family=Cairo:wght@600;800&family=Caveat:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="on-wall">
+    <!-- paint wobble + coffee-ground smudge filters -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <filter id="paint" x="-5%" y="-10%" width="110%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" />
+      </filter>
+      <filter id="smudge" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="3" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="9" result="d" />
+        <feGaussianBlur in="d" stdDeviation="0.7" />
+      </filter>
+    </svg>
+
+
+    <!-- ═════════ 1. the painted fortune-teller ad ═════════ -->
+    <section class="scene active" id="sSign">
+      <div class="sign">
+        <p class="paint ochre corner">إشتراكات قهوة&nbsp; <span class="num">٢٤/٢٤</span></p>
+        <h1 class="paint red big">بصّارة الحارة</h1>
+        <p class="paint maroon tag">...لقراءة الفنجان والبَخت</p>
+        <div class="ornament" data-ornament></div>
+        <p class="paint red list">قهوة <i>•</i> حظ <i>•</i> نصيب</p>
+        <p class="paint ochre list small">
+          سفر <i>•</i> عرسان <i>•</i> ماتشا <b class="nope">✗</b>
+        </p>
+      </div>
+      <div class="intro-memes">
+        <figure class="polaroid left">
+          <img src="memes/kol-kheir.jpg" alt="انا كل خير" />
+        </figure>
+        <figure class="polaroid right">
+          <img src="memes/yomak-helo.jpg" alt="يومك حلو ولا اتدخل؟" />
+        </figure>
+      </div>
+      <button class="brush-btn" id="enterBtn" type="button">فوتي يا تاليا ←</button>
+      <p class="whisper">(فوتي، البصّارة ما بتعضّ)</p>
+    </section>
+
+    <!-- ═════════ 2. the cup ═════════ -->
+    <section class="scene" id="sCup">
+      <h2 class="paint red mid" id="cupTitle">أوّل شي، اشربي القهوة</h2>
+      <p class="whisper" id="cupHint">دقّي عالفنجان لتشربي ☕</p>
+
+      <div class="cup-stage">
+        <!-- side view: sip & flip -->
+        <svg class="cup-side" id="cupSide" viewBox="0 0 300 300" role="button" aria-label="الفنجان">
+          <defs>
+            <linearGradient id="porc" x1="0" x2="1">
+              <stop offset="0" stop-color="#d9d2c6" />
+              <stop offset="0.35" stop-color="#ffffff" />
+              <stop offset="0.75" stop-color="#f3efe8" />
+              <stop offset="1" stop-color="#cfc7b9" />
+            </linearGradient>
+            <clipPath id="rimClip"><ellipse cx="150" cy="120" rx="58" ry="12" /></clipPath>
+          </defs>
+          <ellipse cx="150" cy="244" rx="118" ry="24" fill="#cfc6b5" />
+          <ellipse cx="150" cy="238" rx="118" ry="24" fill="#fbf8f2" stroke="#c9a14a" stroke-width="2.5" />
+          <ellipse cx="150" cy="236" rx="72" ry="13" fill="none" stroke="#2c5aa0" stroke-width="2" stroke-dasharray="3 5" />
+
+          <g id="cupG">
+            <path d="M206 140 C 250 138, 250 192, 196 196" fill="none" stroke="#e8e2d6" stroke-width="11" stroke-linecap="round" />
+            <path d="M206 140 C 250 138, 250 192, 196 196" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" />
+            <path d="M90 120 C 92 185, 106 224, 126 229 L174 229 C 194 224, 208 185, 210 120 Z" fill="url(#porc)" stroke="#bdb3a2" stroke-width="1.5" />
+            <!-- blue & gold band -->
+            <path d="M95 152 C 130 162, 170 162, 205 152" fill="none" stroke="#2c5aa0" stroke-width="3" />
+            <g fill="#2c5aa0">
+              <circle cx="110" cy="166" r="3" /><circle cx="130" cy="170" r="3" /><circle cx="150" cy="171" r="3" />
+              <circle cx="170" cy="170" r="3" /><circle cx="190" cy="166" r="3" />
+            </g>
+            <path d="M104 190 C 135 198, 165 198, 196 190" fill="none" stroke="#c9a14a" stroke-width="2" />
+            <g id="mouth">
+            <ellipse cx="150" cy="120" rx="60" ry="13.5" fill="#efe8dc" stroke="#c9a14a" stroke-width="3" />
+            <g clip-path="url(#rimClip)">
+              <ellipse id="coffee" cx="150" cy="121" rx="58" ry="12" fill="#3a2214" />
+              <ellipse id="crema" cx="150" cy="121" rx="44" ry="8" fill="#7a4e2c" opacity="0.85" />
+            </g>
+            </g>
+            <path id="lip" d="M90 120 C 120 128, 180 128, 210 120" fill="none" stroke="#c9a14a" stroke-width="3" opacity="0" />
+          </g>
+        </svg>
+
+        <!-- top-down view: the reading -->
+        <svg class="cup-top" id="cupTop" viewBox="0 0 300 300" aria-hidden="true">
+          <circle cx="150" cy="150" r="140" fill="#fbf8f2" stroke="#c9a14a" stroke-width="5" />
+          <circle cx="150" cy="150" r="128" fill="none" stroke="#2c5aa0" stroke-width="2" stroke-dasharray="4 6" />
+          <circle cx="150" cy="150" r="118" fill="#f1ebe1" />
+          <g id="grounds" filter="url(#smudge)" fill="#4a2c18"></g>
+          <!-- the shapes she'll "see" -->
+          <g filter="url(#smudge)">
+            <path class="shape" id="shRoad" d="M70 205 C 95 180, 80 150, 110 135 S 140 120, 135 95 S 150 65, 175 70"
+              fill="none" stroke="#3b2213" stroke-width="7" stroke-linecap="round" />
+            <path class="shape" id="shHeart" d="M200 168 C 200 150, 224 146, 228 162 C 232 146, 256 150, 254 168 C 252 186, 228 196, 227 206 C 225 196, 200 186, 200 168 Z"
+              fill="#3b2213" />
+            <g class="shape" id="shCups" fill="#3b2213">
+              <path d="M128 200 h22 l-3 18 h-16 z" /><path d="M150 204 c8 0 8 9 0 9" fill="none" stroke="#3b2213" stroke-width="3" />
+              <path d="M162 200 h22 l-3 18 h-16 z" /><path d="M184 204 c8 0 8 9 0 9" fill="none" stroke="#3b2213" stroke-width="3" />
+              <path d="M120 224 h70" stroke="#3b2213" stroke-width="4" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="reading" id="reading" aria-live="polite"></div>
+      <button class="brush-btn hidden" id="cupBtn" type="button"></button>
+    </section>
+
+    <!-- ═════════ 3. the question ═════════ -->
+    <section class="scene" id="sAsk">
+      <div class="sign">
+        <p class="paint ochre corner">إعلان مهمّ</p>
+        <h1 class="paint red huge">تاليا،</h1>
+        <h2 class="paint red big">بتشربي قهوة معي؟</h2>
+        <p class="paint maroon tag">...قهوة. مش ماتشا.</p>
+        <div class="ornament" data-ornament></div>
+      </div>
+      <div class="answers">
+        <button class="brush-btn yes" id="yesBtn" type="button">إي أكيد ☕</button>
+        <button class="brush-btn no" id="noBtn" type="button">لأ</button>
+      </div>
+      <p class="paint ochre dare">ما تفكّري حتى تقرّبي صوب «لأ»…<br />جرّبي وشوفي شو بيصير 😏</p>
+      <div class="flowers low"><span data-flower></span><span data-flower class="flip"></span></div>
+    </section>
+
+    <!-- ═════════ 4. she said yes ═════════ -->
+    <section class="scene" id="sYes">
+      <figure class="meme-frame big-meme">
+        <img src="memes/tabban.jpg" alt="يا اخي تبا لحلاوتك" />
+      </figure>
+      <h2 class="paint red mid">كنت عارف 😏</h2>
+      <button class="brush-btn" id="toWhenBtn" type="button">يلّا نحدّد ←</button>
+    </section>
+
+    <!-- ═════════ 5. when ═════════ -->
+    <section class="scene" id="sWhen">
+      <div class="sign">
+        <h2 class="paint red big">إيمتى فاضية؟</h2>
+        <p class="paint maroon tag">...والقهوة عليّ</p>
+      </div>
+      <div class="form">
+        <label class="paint ochre" for="dayInput">النهار 📅</label>
+        <input type="date" id="dayInput" />
+        <label class="paint ochre" for="timeInput">الساعة ⏰</label>
+        <select id="timeInput"></select>
+      </div>
+      <button class="brush-btn" id="setBtn" type="button" disabled>اتّفقنا ☕</button>
+    </section>
+
+    <!-- ═════════ 6. the صباح الخير greeting card ═════════ -->
+    <section class="scene card-scene" id="sCard">
+      <div class="greeting" id="greeting">
+        <div class="sun"></div>
+        <div class="field" id="field"></div>
+        <img class="cutout c1" src="memes/heart-hands.jpg" alt="" />
+        <img class="cutout c2" src="memes/rose-guy.jpg" alt="" />
+        <h2 class="glow g-top">أسعد الله أوقاتك</h2>
+        <h2 class="glow g-mid">يا تاليا</h2>
+        <div class="poem" id="poem"></div>
+        <h2 class="glow g-bottom">قهوة المحبّة</h2>
+      </div>
+      <p class="after">وآخر شي… 👇</p>
+      <figure class="meme-frame">
+        <img src="memes/recognize.jpg" alt="اعرفك ازاي لما اوصل؟" />
+      </figure>
+      <p class="sig">— علي</p>
+    </section>
+
+    <!-- meme stickers that pop when she goes for "لأ" -->
+    <div class="stickers" id="stickers" aria-hidden="true"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
