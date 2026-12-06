@@ -364,22 +364,6 @@
   timeInput.addEventListener("change", validate);
 
   /* ─────────── 5. the صباح الخير card ─────────── */
-  function buildField() {
-    const field = $("field");
-    const colors = ["#e86fb0", "#c58be0", "#ffffff", "#ffd34d", "#ff8fb1", "#9b7be0", "#f25c8a"];
-    for (let i = 0; i < 170; i++) {
-      const y = Math.random();
-      const size = 3 + y * y * 14 + Math.random() * 3;
-      const f = document.createElement("i");
-      f.style.left = rand(-2, 100) + "%";
-      f.style.top = y * 100 + "%";
-      f.style.width = f.style.height = size.toFixed(1) + "px";
-      f.style.background = colors[i % colors.length];
-      f.style.opacity = (0.55 + y * 0.45).toFixed(2);
-      field.appendChild(f);
-    }
-  }
-
   setBtn.addEventListener("click", () => {
     if (setBtn.disabled) return;
     const d = new Date(dayInput.value + "T00:00:00");
@@ -404,7 +388,6 @@
       s.style.animationDelay = 0.6 + i * 0.35 + "s";
       poem.appendChild(s);
     });
-    if (!$("field").children.length) buildField();
     $("sCard").querySelector(".sig").textContent = SETTINGS.signature;
     go("sCard");
     send(fullDay, time);
