@@ -32,6 +32,10 @@
         <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n" />
         <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" />
       </filter>
+      <!-- the ink font has see-through patches; this makes the paint fully opaque -->
+      <filter id="solidInk" color-interpolation-filters="sRGB">
+        <feComponentTransfer><feFuncA type="linear" slope="3.5" /></feComponentTransfer>
+      </filter>
       <filter id="smudge" x="-20%" y="-20%" width="140%" height="140%">
         <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="3" result="n" />
         <feDisplacementMap in="SourceGraphic" in2="n" scale="9" result="d" />
@@ -66,7 +70,7 @@
     <!-- ═════════ 2. the cup ═════════ -->
     <section class="scene" id="sCup">
       <h2 class="paint red mid" id="cupTitle">أوّل شي، اشربي القهوة</h2>
-      <p class="whisper" id="cupHint">دقّي عالفنجان لتشربي ☕</p>
+      <p class="paint ochre cup-hint" id="cupHint">دقّي عالفنجان لتشربي ☕</p>
 
       <div class="cup-stage">
         <!-- side view: sip & flip -->
