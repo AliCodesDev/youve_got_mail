@@ -9,15 +9,18 @@
   const SETTINGS = {
     email: "aliezzeddine10@gmail.com", // her picks land here (formsubmit relay, already activated)
     signature: "— علي",
-    // your free slots per weekday — edit freely
+    // your free slots per weekday (start times) — edit freely
+    //   weekdays: free 6–7pm only
+    //   Saturday: anytime except 12–3 (training)
+    //   Sunday:   anytime
     weekly: {
-      mon: ["٦ المسا", "٧ المسا", "٨ المسا"],
-      tue: ["٦ المسا", "٧ المسا", "٨ المسا"],
-      wed: ["٦ المسا", "٧ المسا", "٨ المسا"],
-      thu: ["٦ المسا", "٧ المسا", "٨ المسا"],
-      fri: ["٦ المسا", "٧ المسا", "٨ المسا"],
-      sat: ["١١ الصبح", "١٢ الضهر", "٤ العصر", "٦ المسا"],
-      sun: ["١١ الصبح", "١٢ الضهر", "٤ العصر", "٦ المسا"],
+      mon: ["٦ المسا", "٦ ونص المسا"],
+      tue: ["٦ المسا", "٦ ونص المسا"],
+      wed: ["٦ المسا", "٦ ونص المسا"],
+      thu: ["٦ المسا", "٦ ونص المسا"],
+      fri: ["٦ المسا", "٦ ونص المسا"],
+      sat: ["١٠ الصبح", "١١ الصبح", "٣ العصر", "٤ العصر", "٥ المسا", "٦ المسا", "٧ المسا", "٨ المسا", "٩ المسا"],
+      sun: ["١٠ الصبح", "١١ الصبح", "١٢ الضهر", "١ بعد الضهر", "٢ بعد الضهر", "٣ العصر", "٤ العصر", "٥ المسا", "٦ المسا", "٧ المسا", "٨ المسا", "٩ المسا"],
     },
     // exact-date overrides: "2026-12-24": [] = not free that day
     availability: {},
@@ -188,10 +191,11 @@
     "طيب بس فنجان واحد",
   ];
   const MEMES = [
-    { src: "waw" },
-    { src: "couple", cap: "this could be us but you playing 😔" },
-    { src: "merry-me" },
-    { src: "peace-of-cake" },
+    // w/h = the image's real size, so it's placed at the right shape before it loads
+    { src: "waw", w: 735, h: 409 },
+    { src: "couple", w: 414, h: 542, cap: "this could be us but you playing 😔" },
+    { src: "merry-me", w: 735, h: 703 },
+    { src: "peace-of-cake", w: 480, h: 340 },
   ];
   let taunt = -1;
   let meme = 0;
@@ -249,8 +253,7 @@
     // size is known up front so placement is right before the image loads
     const w = Math.min(innerWidth * 0.62, 280);
     s.style.width = w + "px";
-    img.style.aspectRatio = m.src === "couple" ? "414 / 542" : "736 / 420";
-    img.style.objectFit = "cover";
+    img.style.aspectRatio = `${m.w} / ${m.h}`; // whole meme, no cropping
     place(s, 6100);
   }
 

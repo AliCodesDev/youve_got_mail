@@ -5,8 +5,9 @@
 :root {
   --wall: #ffffff;
   --red: #c41f2a;
-  --maroon: #7a1f22;
-  --ochre: #c98a1c;
+  --maroon: #111111;
+  --ochre: #111111;
+  --line: #7a1f22; /* original dark-red outlines */
   --ink: #3b2a20;
   --paint-font: "Aref Ruqaa", "Amiri", serif;
 }
@@ -146,7 +147,7 @@ body.on-card .grain { opacity: 0.12; }
 .flowers .flip { transform: scaleX(-1); }
 .flowers.low { position: absolute; bottom: 16px; padding: 0 12px; left: 50%; transform: translateX(-50%); }
 
-.whisper { font-size: 15px; color: #6e5d4c; opacity: 0.85; }
+.whisper { font-size: 15px; color: #111; opacity: 0.6; }
 
 /* ---------- painted buttons ---------- */
 .brush-btn {
@@ -172,7 +173,7 @@ body.on-card .grain { opacity: 0.12; }
 .brush-btn.no {
   background: transparent;
   color: var(--maroon);
-  box-shadow: inset 0 0 0 3px var(--maroon);
+  box-shadow: inset 0 0 0 3px var(--line);
 }
 .brush-btn.no.loose {
   position: fixed;
@@ -260,7 +261,7 @@ body.on-card .grain { opacity: 0.12; }
   font-weight: 600;
   color: var(--ink);
   background: rgba(255, 252, 245, 0.75);
-  border: 2.5px solid var(--maroon);
+  border: 2.5px solid var(--line);
   border-radius: 14px 4px 16px 6px / 6px 16px 4px 14px;
   padding: 12px 14px;
   width: 100%;
