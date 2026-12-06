@@ -10,15 +10,16 @@
     email: "aliezzeddine10@gmail.com", // her picks land here (formsubmit relay, already activated)
     signature: "— علي",
     // your free slots per weekday (start times) — edit freely
-    //   weekdays: free 5–7pm (start 5, 5:30 or 6)
+    //   Tue & Thu: free 5–7pm (start 5, 5:30 or 6)
+    //   Mon, Wed, Fri: not free ([] → "مش فاضي هالنهار")
     //   Saturday: anytime except 12–3 (training)
     //   Sunday:   anytime
     weekly: {
-      mon: ["٥ المسا", "٥ ونص المسا", "٦ المسا"],
+      mon: [],
       tue: ["٥ المسا", "٥ ونص المسا", "٦ المسا"],
-      wed: ["٥ المسا", "٥ ونص المسا", "٦ المسا"],
+      wed: [],
       thu: ["٥ المسا", "٥ ونص المسا", "٦ المسا"],
-      fri: ["٥ المسا", "٥ ونص المسا", "٦ المسا"],
+      fri: [],
       sat: ["١٠ الصبح", "١١ الصبح", "٣ العصر", "٤ العصر", "٥ المسا", "٦ المسا", "٧ المسا", "٨ المسا", "٩ المسا"],
       sun: ["١٠ الصبح", "١١ الصبح", "١٢ الضهر", "١ بعد الضهر", "٢ بعد الضهر", "٣ العصر", "٤ العصر", "٥ المسا", "٦ المسا", "٧ المسا", "٨ المسا", "٩ المسا"],
     },
@@ -342,7 +343,10 @@
   }
   const now = new Date();
   const p2 = (n) => String(n).padStart(2, "0");
-  dayInput.min = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`;
+  const iso = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+  dayInput.min = iso(now);
+  // she can pick from today up to two weeks ahead
+  dayInput.max = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14));
   fillTimes([], "نقّي النهار بالأوّل…");
 
   function validate() {
