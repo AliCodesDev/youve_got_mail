@@ -9,7 +9,7 @@
   --ochre: #111111;
   --line: #7a1f22; /* original dark-red outlines */
   --ink: #3b2a20;
-  --paint-font: "Aref Ruqaa", "Amiri", serif;
+  --paint-font: "Aref Ruqaa Ink", "Aref Ruqaa", "Amiri", serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -105,11 +105,18 @@ body.on-card .grain { opacity: 0.12; }
   font-family: var(--paint-font);
   font-weight: 700;
   line-height: 1.25;
-  filter: url(#paint);
 }
 .red { color: var(--red); }
 .maroon { color: var(--maroon); }
 .ochre { color: var(--ochre); }
+
+/* Aref Ruqaa Ink is a colour (ink) font: its colours come from a palette,
+   so recolour the ink to our red / black / button-white */
+@font-palette-values --inkRed { font-family: "Aref Ruqaa Ink"; override-colors: 0 #c41f2a, 1 #a3141e, 2 #c41f2a, 3 #c41f2a; }
+@font-palette-values --inkBlack { font-family: "Aref Ruqaa Ink"; override-colors: 0 #111, 1 #000, 2 #111, 3 #111; }
+@font-palette-values --inkWhite { font-family: "Aref Ruqaa Ink"; override-colors: 0 #fff8ef, 1 #f3e4d8, 2 #fff8ef, 3 #fff8ef; }
+.red, .sig { font-palette: --inkRed; }
+.maroon, .ochre, .reading p, .after { font-palette: --inkBlack; }
 
 .sign {
   position: relative;
@@ -161,7 +168,7 @@ body.on-card .grain { opacity: 0.12; }
   border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
   box-shadow: 0 0 0 3px rgba(196, 31, 42, 0.25), 0 6px 0 rgba(90, 20, 20, 0.25);
   cursor: pointer;
-  filter: url(#paint);
+  font-palette: --inkWhite;
   transition: transform 0.15s, opacity 0.3s;
   touch-action: manipulation;
 }
@@ -173,6 +180,7 @@ body.on-card .grain { opacity: 0.12; }
 .brush-btn.no {
   background: transparent;
   color: var(--maroon);
+  font-palette: --inkBlack;
   box-shadow: inset 0 0 0 3px var(--line);
 }
 .brush-btn.no.loose {
