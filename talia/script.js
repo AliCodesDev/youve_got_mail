@@ -177,7 +177,7 @@
   });
   cupBtn.addEventListener("click", () => go("sAsk"));
 
-  /* ─────────── 3. the question: "لأ" jumps away — every try throws a taunt + a meme ─────────── */
+  /* ─────────── 3. the question: every press on "لأ" throws a taunt + a meme ─────────── */
   const noBtn = $("noBtn");
   const yesBtn = $("yesBtn");
   const stickers = $("stickers");
@@ -201,13 +201,12 @@
   let taunt = -1;
   let meme = 0;
   let lastTease = 0;
-  let noSpot = null; // where "لأ" is heading (its rect mid-jump isn't reliable)
 
   // pick a random spot for a w×h pop-up that stays clear of the Yes/No buttons
   // (and, if possible, of whatever is already popped up)
   function freeSpot(w, h) {
     const pad = 14;
-    const avoid = [yesBtn.getBoundingClientRect(), noSpot || noBtn.getBoundingClientRect()];
+    const avoid = [$("answers").getBoundingClientRect(), tauntLine.getBoundingClientRect()];
     for (const el of stickers.children) avoid.push(el.getBoundingClientRect());
     const hits = (x, y, r) =>
       !(x + w < r.left - pad || x > r.right + pad || y + h < r.top - pad || y > r.bottom + pad);
@@ -258,64 +257,25 @@
     place(s, 6100);
   }
 
+  // the taunt shows in one fixed spot under the buttons, replacing the last one
+  const tauntLine = $("tauntLine");
   function popTaunt() {
     taunt = (taunt + 1) % TAUNTS.length;
-    const t = document.createElement("div");
-    t.className = "taunt paint red";
-    t.style.setProperty("--r", rand(-8, 8).toFixed(1) + "deg");
-    t.textContent = TAUNTS[taunt];
-    place(t, 3600);
+    tauntLine.textContent = TAUNTS[taunt];
+    tauntLine.classList.remove("show");
+    void tauntLine.offsetWidth; // restart the pop
+    tauntLine.classList.add("show");
   }
 
-  // jump "لأ" to a random spot away from her finger and clear of "إي"
-  function jumpNo(px, py) {
-    const r = noBtn.getBoundingClientRect();
-    if (!noBtn.classList.contains("loose")) {
-      // leave a same-size gap behind so "إي" doesn't slide over
-      const gap = document.createElement("span");
-      gap.style.width = r.width + "px";
-      gap.style.height = r.height + "px";
-      noBtn.after(gap);
-      noBtn.style.left = r.left + "px";
-      noBtn.style.top = r.top + "px";
-      noBtn.classList.add("loose");
-      document.body.appendChild(noBtn); // out of the scene, so it always sits above the pop-ups
-      void noBtn.offsetWidth;
-    }
-    const w = r.width;
-    const h = r.height;
-    const yr = yesBtn.getBoundingClientRect();
-    const popped = [...stickers.children].map((el) => el.getBoundingClientRect());
-    const hits = (x, y, b, pad) =>
-      !(x + w < b.left - pad || x > b.right + pad || y + h < b.top - pad || y > b.bottom + pad);
-    let best = null;
-    let bestD = -1;
-    for (let i = 0; i < 40; i++) {
-      const x = rand(10, innerWidth - w - 10);
-      const y = rand(innerHeight * 0.1, innerHeight - h - 16);
-      if (hits(x, y, yr, 24)) continue;
-      // prefer open white space; landing on a meme counts as "closer"
-      const covered = popped.filter((b) => hits(x, y, b, 6)).length;
-      const d = Math.hypot(x + w / 2 - px, y + h / 2 - py) - covered * 1000;
-      if (d > bestD) { bestD = d; best = { x, y }; }
-    }
-    if (!best) return;
-    noBtn.style.left = best.x + "px";
-    noBtn.style.top = best.y + "px";
-    noSpot = { left: best.x, top: best.y, right: best.x + w, bottom: best.y + h };
-  }
-
-  function tease(px, py) {
+  function tease() {
     const now = performance.now();
     if (now - lastTease < 250) return;
     lastTease = now;
-    jumpNo(px, py);
     popTaunt();
     popSticker();
   }
 
-  noBtn.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") tease(e.clientX, e.clientY); });
-  noBtn.addEventListener("click", (e) => { e.preventDefault(); tease(e.clientX, e.clientY); });
+  noBtn.addEventListener("click", (e) => { e.preventDefault(); tease(); });
 
   yesBtn.addEventListener("click", () => {
     noBtn.remove();
